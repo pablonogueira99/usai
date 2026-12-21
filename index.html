@@ -46,6 +46,12 @@ h1 em{font-style:normal;color:var(--acc)}
 .chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:10px 14px;font:500 15px Inter,sans-serif;cursor:pointer;color:var(--ink)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .cta{margin-top:auto;padding-top:18px;position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.cta.flow{position:static;margin-top:16px;background:none;padding-top:0}
+.opts.c2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts.c2 .opt{flex-direction:column;align-items:flex-start;gap:6px;padding:12px;font-size:14.5px;line-height:1.25;position:relative}
+.opts.c2 .opt .em{width:auto;font-size:22px}
+.opts.c2 .opt .ck{position:absolute;top:10px;right:10px;width:20px;height:20px}
+.err{color:#B3261E;font-size:13.5px;margin:6px 2px 0;min-height:18px}
 .btn{width:100%;border:0;border-radius:16px;background:var(--ink);color:#fff;font:600 17px Inter,sans-serif;padding:17px 18px;cursor:pointer;transition:opacity .15s}
 .btn[disabled]{opacity:.35;cursor:default}
 .btn.acc{background:var(--acc)}
@@ -248,14 +254,19 @@ const val = v => typeof v==="function" ? v() : v;
 function ev(name, data){ try{ if(window.fbq) fbq('trackCustom', name, data||{}); }catch(e){} }
 function fb(name, data){ try{ if(window.fbq) fbq('track', name, data||{}); }catch(e){} }
 function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("on"); setTimeout(()=>el.classList.remove("on"),2200); }
-function next(){ hist.push(i); do{ i++; } while(S[i] && S[i].skip && S[i].skip()); render(); window.scrollTo(0,0); }
-back.onclick = ()=>{ if(!hist.length) return; i = hist.pop(); render(); };
+let rAt = 0, moving = false;
+function next(){ if(moving) return; moving = true; hist.push(i); do{ i++; } while(S[i] && S[i].skip && S[i].skip()); try{ history.pushState({q:i},""); }catch(e){} render(); window.scrollTo(0,0); }
+function goBack(){ if(!hist.length) return; i = hist.pop(); render(); window.scrollTo(0,0); }
+back.onclick = ()=>{ if(!hist.length) return; try{ history.back(); }catch(e){ goBack(); } };
+window.addEventListener("popstate", ()=>{ if(hist.length) goBack(); else history.go(-1); });
+app.addEventListener("click", e=>{ if(Date.now()-rAt < 300){ e.stopPropagation(); e.preventDefault(); } }, true);
 function setBar(){ const done = S.slice(0,i).filter(s=>!["hero","info","espelho","conta","loading"].includes(s.type) && !(s.skip&&s.skip())).length; bar.style.width = Math.min(100, Math.round(100*done/TOT))+"%"; }
 
 function cta(label, ok, fn, cls){ return `<div class="cta"><button class="btn ${cls||""}" id="go" ${ok?"":"disabled"}>${label}</button>${fn||""}</div>`; }
 function bindGo(fn){ const b=document.getElementById("go"); if(b) b.onclick=fn; }
 
 function render(){
+  rAt = Date.now(); moving = false;
   const s = S[i]; setBar(); back.classList.toggle("on", hist.length>0 && !["loading"].includes(s.type));
   A._at = s.id; A._ts = Date.now(); save();
   ev("US_"+s.id);
@@ -294,7 +305,7 @@ function single(s){
 }
 function multi(s){
   const o = val(s.o); A[s.id] = A[s.id]||[];
-  app.innerHTML = `<div class="screen">${head(s)}<div class="opts">${o.map(x=>`<button class="opt ${A[s.id].includes(x[0])?"on":""}" data-v="${x[0]}"><span class="em">${x[1]}</span><span class="tx">${x[2]}${x[3]?`<small>${x[3]}</small>`:""}</span><span class="ck"></span></button>`).join("")}</div>${cta("Continuar", s.opt||A[s.id].length)}</div>`;
+  app.innerHTML = `<div class="screen">${head(s)}<div class="opts ${o.length>7?"c2":""}">${o.map(x=>`<button class="opt ${A[s.id].includes(x[0])?"on":""}" data-v="${x[0]}"><span class="em">${x[1]}</span><span class="tx">${x[2]}${x[3]?`<small>${x[3]}</small>`:""}</span><span class="ck"></span></button>`).join("")}</div>${cta("Continuar", s.opt||A[s.id].length)}</div>`;
   app.querySelectorAll(".opt").forEach(b=> b.onclick=()=>{ const v=b.dataset.v, a=A[s.id]; const k=a.indexOf(v); k>=0?a.splice(k,1):a.push(v); save(); b.classList.toggle("on"); document.getElementById("go").disabled = !(s.opt||a.length); });
   bindGo(next);
 }
@@ -382,11 +393,12 @@ function plan4(){
 }
 function email(){
   const okE=()=>/.+@.+\..+/.test(A.email||"");
-  app.innerHTML = `<div class="screen"><h1>Salve seu <em>perfil de estilo</em></h1><p class="sub">Assim seu perfil fica guardado e seu e-mail já vai preenchido no próximo passo.</p><input class="field" id="em" type="email" inputmode="email" autocomplete="email" placeholder="seu@email.com" value="${(A.email||"").replace(/"/g,"&quot;")}"><div style="height:10px"></div><input class="field" id="nm" placeholder="Seu primeiro nome (opcional)" autocomplete="given-name" maxlength="40" value="${(A.nome||"").replace(/"/g,"&quot;")}"><p class="fine" style="text-align:left">Usamos seu e-mail só pra sua conta e seu plano. Nada de spam.</p>${cta("Ver meu plano", okE(), `<button class="link" id="sk">Agora não</button>`)}</div>`;
-  $("em").oninput=()=>{ A.email=$("em").value.trim(); save(); $("go").disabled=!okE(); };
+  app.innerHTML = `<div class="screen"><h1>Salve seu <em>perfil de estilo</em></h1><p class="sub">Assim seu perfil fica guardado e seu e-mail já vai preenchido no próximo passo.</p><input class="field" id="em" type="email" inputmode="email" autocomplete="email" placeholder="seu@email.com" value="${(A.email||"").replace(/"/g,"&quot;")}"><div style="height:10px"></div><input class="field" id="nm" placeholder="Seu primeiro nome (opcional)" autocomplete="given-name" maxlength="40" value="${(A.nome||"").replace(/"/g,"&quot;")}"><p class="err" id="er"></p><p class="fine" style="text-align:left;margin-top:2px">Usamos seu e-mail só pra sua conta e seu plano. Nada de spam.</p>${cta("Ver meu plano", true, `<button class="link" id="sk">Agora não</button>`, "").replace('class="cta"','class="cta flow"')}</div>`;
+  $("em").oninput=()=>{ A.email=$("em").value.trim(); save(); $("er").textContent=""; };
   $("nm").oninput=()=>{ A.nome=$("nm").value; save(); };
+  ["em","nm"].forEach(k=>{ $(k).onfocus=()=>setTimeout(()=>{ try{ $("go").scrollIntoView({block:"end",behavior:"smooth"}); }catch(e){} },300); $(k).onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); if(k==="em"&&okE()) $("nm").focus(); else $("go").click(); } }; });
   $("sk").onclick=()=>{ ev("US_email_pulou"); next(); };
-  bindGo(()=>{ fb("Lead"); if(CFG.leadWebhook){ try{ navigator.sendBeacon(CFG.leadWebhook, new Blob([JSON.stringify({nome:A.nome,email:A.email,respostas:A})],{type:"text/plain"})); }catch(e){} } next(); });
+  bindGo(()=>{ if(!okE()){ $("er").textContent = A.email ? "Confira o e-mail, parece que falta algo." : "Digite seu e-mail ou toque em Agora não."; $("em").focus(); return; } fb("Lead"); if(CFG.leadWebhook){ try{ navigator.sendBeacon(CFG.leadWebhook, new Blob([JSON.stringify({nome:A.nome,email:A.email,respostas:A})],{type:"text/plain"})); }catch(e){} } next(); });
 }
 function anc(){
   const t={300:"Você contou que gasta de R$100 a R$300 por mês com roupa. O Usaí custa menos que uma peça nova e faz você usar as que já tem.",600:"Você contou que gasta de R$300 a R$600 por mês com roupa. O Usaí custa menos que uma peça nova e faz você usar as que já tem.",mais:"Você contou que gasta mais de R$600 por mês com roupa. O Usaí custa menos que uma peça nova e faz você usar as que já tem."}[A.gasto] || "São menos de R$ 0,70 por dia no plano mensal pra nunca mais travar na frente do armário.";
@@ -400,9 +412,9 @@ function paywall(){
   const lbl = ()=>{ const p=CFG.planos.find(x=>x.id===sel); return p ? `Quero começar · ${brl(p.preco)}${p.por?"/"+p.por:""}` : "Quero começar agora"; };
   app.innerHTML = `<div class="screen"><h1>${nome()?nome()+", sua":"Sua"} stylist <em>está pronta</em></h1><p class="sub">Escolha seu plano e comece hoje.</p>
   ${A._persona?`<div class="sum"><span style="font-size:22px">✨</span><div><b>${A._persona}</b>Seu perfil já está salvo e entra no app com você.</div></div>`:""}
-  ${anc()}
   <div class="plans" id="pl">${rows()}</div>
   <p class="fine" id="nt"></p>
+  ${anc()}
   <div class="gar"><span>7 dias de garantia: não gostou, é só pedir reembolso</span><span>Pix ou cartão</span><span>Acesso na hora</span></div>
   <div class="card" style="margin:18px 0 14px">${[["📸","Guarda-roupa digital","tire foto da peça e a IA recorta o fundo sozinha"],["✨","Look do dia","montado com o que você tem, pra sua ocasião e o clima de hoje"],["🗓️","Plano de 30 dias","um look por dia sem repetir, usando o armário inteiro"],["🧳","Mala de viagem e peças esquecidas","poucas peças que rendem muitos looks"]].map(f=>`<div class="feat"><span class="ic">${f[0]}</span><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join("")}</div>
   <h1 style="font-size:22px">Seu plano de <em>4 semanas</em></h1>
