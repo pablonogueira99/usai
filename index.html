@@ -136,7 +136,7 @@ const HOOKS = {
   "viagem": ["Leve menos. <em>Use mais.</em>","Monte a mala da viagem com poucas peças que combinam entre si."],
   "sem-comprar": ["Looks novos <em>sem comprar roupa nova</em>.","Antes de gastar, veja combinações que você nunca tentou."],
   "devolver": ["Fico ou devolvo?","Antes de tirar a etiqueta, veja como a peça combina com o que você tem."],
-  "segunda-opiniao": ["Precisa de uma <em>segunda opinião</em>?","Mostre seu look pra stylist e receba uma dica do que mudar."],
+  "segunda-opiniao": ["Precisa de uma <em>segunda opinião</em>?","Veja por que um look funciona e troque só a peça que não convence."],
   "cores": ["Quais cores <em>combinam</em>?","Aprenda a combinar cores usando as roupas do seu próprio armário."],
   "esquecida": ["Lembra daquela peça <em>que você nunca usa</em>?","Escolha uma peça esquecida e a IA monta um look em volta dela."],
   "so-me-diz": ["Só me diz <em>o que vestir</em>.","Sua stylist escolhe o look completo, do sapato ao acessório."]
@@ -161,7 +161,7 @@ const S = [
  {id:"nome", type:"text", t:"Como podemos te chamar?", s:"Sua stylist vai te cumprimentar pelo nome.", ph:"Seu primeiro nome", key:"nome"},
  {id:"motivo", type:"single", t:()=>`Prazer, ${nome()||"tudo bem"}! Qual o seu <em>principal motivo</em> pra melhorar o estilo?`, s:()=>g("Escolha a que mais pesa. Seja sincera.","Escolha a que mais pesa. Seja sincero."), o:()=>[["estiloso","✨",g("Ficar mais estilosa","Ficar mais estiloso")],["arrumado","🧥",g("Parecer sempre arrumada","Parecer sempre arrumado")],["atraente","💫",g("Me sentir atraente e ser notada","Me sentir atraente e ser notado")],["pele","🤍","Me sentir bem na minha própria pele"],["trabalho","💼","Passar a imagem certa no trabalho"]]},
  {id:"ajuda", type:"multi", t:"O que mais te ajudaria <em>agora</em>?", s:"Marque tudo que vale pra você.", o:[["organizar","🗂️","Organizar meu guarda-roupa","Ver o que eu tenho e montar looks"],["comprar","🛍️","Comprar melhor","Parar de comprar o que nunca uso"],["provador","🪞","Provar roupa virtualmente","Ver como fica em mim antes"],["stylist","🧠","Ter uma stylist pessoal","Recomendações feitas pra mim"]]},
- {id:"i_tudo", type:"info", big:"🧩", t:"A gente faz <em>tudo isso</em> e mais.", s:"Guarda-roupa digital, looks montados com o que você tem, compras certeiras e uma stylist que aprende seu gosto. Tudo num app só."},
+ {id:"i_tudo", type:"info", big:"🧩", t:"Começa pelo que <em>mais pesa</em>: o que vestir.", s:"Guarda-roupa digital com a IA recortando suas fotos, look do dia montado com o que você tem, plano de 30 dias e mala de viagem. Tudo num app só."},
  {id:"sentir", type:"single", t:"Como o seu guarda-roupa te faz sentir <em>na maioria das manhãs</em>?", s:"Não existe resposta errada.", o:()=>[["frustrado","😤",g("Frustrada, nada fica bom","Frustrado, nada fica bom")],["entediado","🔁",g("Entediada, sempre as mesmas peças","Entediado, sempre as mesmas peças")],["sobrecarregado","🌀",g("Perdida, opção demais","Perdido, opção demais")],["desconectado","🫥",g("Desconectada, não parece eu","Desconectado, não parece eu")],["ok","🙂","Tá ok, mas podia ser melhor"]]},
  {id:"i_sozinho", type:"info", big:"🤝", t:()=>`Você não está ${g("sozinha","sozinho")} nisso.`, s:"É comum ter o armário cheio e mesmo assim travar na hora de se vestir. A gente resolve isso com o que você já tem."},
  {id:"nada", type:"single", t:"Com que frequência você sente que <em>não tem nada pra vestir</em>?", s:"Mesmo com o armário cheio.", o:[["dia","📅","Todo santo dia"],["semana","🗓️","Algumas vezes por semana"],["as_vezes","🌤️","De vez em quando"],["raro","😌","Raramente"]]},
@@ -187,9 +187,9 @@ const S = [
  {id:"gasto", type:"single", t:"Quanto você gasta <em>com roupa por mês</em>, em média?", s:"Assim a gente ajusta as sugestões ao seu ritmo.", o:[["100","🪙","Até R$100"],["300","💵","De R$100 a R$300"],["600","💳","De R$300 a R$600"],["mais","💎","Mais de R$600"]]},
  {id:"frequencia", type:"single", t:"Com que frequência você <em>compra roupa</em>?", o:[["sempre","🛒","Estou sempre comprando"],["mes","🗓️","Algumas vezes por mês"],["ano","📆","Algumas vezes por ano"],["estacao","🍂","Quando muda a estação"],["precisa","🎯","Só quando preciso"]]},
  {id:"marcas", type:"chips", t:"Quais <em>lojas e marcas</em> você mais gosta?", s:"Escolha quantas quiser, ou pule.", opt:true},
- {id:"diario", type:"single", t:"Quer receber <em>uma sugestão de look</em> todo dia?", s:"Um look pronto de manhã. Manhãs simples.", o:[["sim","☀️","Quero sim!"],["nao","🙅","Agora não"]]},
- {id:"horario", type:"single", skip:()=>A.diario!=="sim", t:"Que horas a gente te manda?", s:"Escolha um horário que encaixe na sua manhã.", o:[["6","🌅","6h"],["7","☕","7h"],["8","🚿","8h"],["vespera","🌙","Na noite anterior, 21h"]]},
- {id:"persona_ia", type:"single", t:"Escolha a <em>personalidade</em> da sua stylist", s:"Dá pra mudar depois quando quiser.", o:[["calma","🧘","Tranquila","sugere sem pressão, no seu ritmo"],["sincera","🗣️","Sincerona","diz direto o que funciona e o que não"],["animadora","🎉","Animadora","comemora cada look que dá certo"],["fashion","📰","Fashionista","olhar de editora, sabe o que está em alta"]]},
+ {id:"diario", type:"single", skip:()=>true, t:"Quer receber <em>uma sugestão de look</em> todo dia?", s:"Um look pronto de manhã. Manhãs simples.", o:[["sim","☀️","Quero sim!"],["nao","🙅","Agora não"]]},
+ {id:"horario", type:"single", skip:()=>true, t:"Que horas a gente te manda?", s:"Escolha um horário que encaixe na sua manhã.", o:[["6","🌅","6h"],["7","☕","7h"],["8","🚿","8h"],["vespera","🌙","Na noite anterior, 21h"]]},
+ {id:"persona_ia", type:"single", skip:()=>true, t:"Escolha a <em>personalidade</em> da sua stylist", s:"Dá pra mudar depois quando quiser.", o:[["calma","🧘","Tranquila","sugere sem pressão, no seu ritmo"],["sincera","🗣️","Sincerona","diz direto o que funciona e o que não"],["animadora","🎉","Animadora","comemora cada look que dá certo"],["fashion","📰","Fashionista","olhar de editora, sabe o que está em alta"]]},
  {id:"animo", type:"single", t:"Como você está se sentindo com o seu <em>plano de estilo</em>?", o:[["muito","🤩",g("Super animada","Super animado")],["curioso","🧐",g("Curiosa","Curioso")],["nervoso","😬",g("Um pouco nervosa","Um pouco nervoso")],["nao_sei","🤷","Ainda não sei"]]},
  {id:"load", type:"loading"},
  {id:"persona", type:"persona"},
@@ -239,13 +239,13 @@ const SIZES = ()=> F()? ["PP","P","M","G","GG","XG","36","38","40","42","44","46
 /* ===== Motor ===== */
 let i = 0, hist = [];
 const app = document.getElementById("app"), bar = document.getElementById("bar"), back = document.getElementById("back");
-const TOT = S.filter(s=>!["hero","info","loading"].includes(s.type)).length;
+const TOT = S.filter(s=>!["hero","info","loading"].includes(s.type) && !(s.skip&&s.skip())).length;
 const val = v => typeof v==="function" ? v() : v;
 function ev(name, data){ try{ if(window.fbq) fbq('trackCustom', name, data||{}); }catch(e){} }
 function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("on"); setTimeout(()=>el.classList.remove("on"),2200); }
 function next(){ hist.push(i); do{ i++; } while(S[i] && S[i].skip && S[i].skip()); render(); window.scrollTo(0,0); }
 back.onclick = ()=>{ if(!hist.length) return; i = hist.pop(); render(); };
-function setBar(){ const done = S.slice(0,i).filter(s=>!["hero","info","loading"].includes(s.type)).length; bar.style.width = Math.min(100, Math.round(100*done/TOT))+"%"; }
+function setBar(){ const done = S.slice(0,i).filter(s=>!["hero","info","loading"].includes(s.type) && !(s.skip&&s.skip())).length; bar.style.width = Math.min(100, Math.round(100*done/TOT))+"%"; }
 
 function cta(label, ok, fn, cls){ return `<div class="cta"><button class="btn ${cls||""}" id="go" ${ok?"":"disabled"}>${label}</button>${fn||""}</div>`; }
 function bindGo(fn){ const b=document.getElementById("go"); if(b) b.onclick=fn; }
@@ -348,7 +348,7 @@ function profile(){
   bindGo(next);
 }
 function plan4(){
-  const W=[["Semana 1","Guarda-roupa digital: fotografe suas peças e veja tudo organizado."],["Semana 2","Primeiros looks com o que você já tem, pras ocasiões que você marcou."],["Semana 3","Sua paleta e os cortes que valorizam seu corpo, aplicados no dia a dia."],["Semana 4","Compras certeiras: só o que completa mais looks, no seu orçamento."]];
+  const W=[["Semana 1","Guarda-roupa digital: fotografe suas peças e veja tudo organizado."],["Semana 2","Primeiros looks com o que você já tem, pras ocasiões que você marcou."],["Semana 3","Sua paleta e os cortes que valorizam seu corpo, aplicados no dia a dia."],["Semana 4","Plano do mês pronto e mala de viagem montada só com peças que combinam."]];
   app.innerHTML = `<div class="screen"><h1>Seu plano de <em>4 semanas</em></h1><p class="sub">Passo a passo, montado pros seus objetivos e pro seu corpo.</p><div class="card weeks">${W.map(w=>`<div><em>${w[0]}</em><span>${w[1]}</span></div>`).join("")}</div>${cta("Criar minha conta", true)}</div>`;
   bindGo(next);
 }
@@ -362,15 +362,15 @@ function paywall(){
   let sel = (A._plano && CFG.checkout[A._plano]) ? A._plano : "mensal";
   const rows = ()=> CFG.planos.map(p=>`<div class="plan ${sel===p.id?"on":""}" data-v="${p.id}">${p.tag?`<span class="tag">${p.tag}</span>`:""}<span class="rd"></span><span class="nm">${p.nome}${p.det?`<small>${p.det}</small>`:""}</span><span class="pr">${brl(p.preco)}<small>${p.sub||("por "+p.por)}</small></span></div>`).join("");
   app.innerHTML = `<div class="screen"><h1>${nome()?nome()+", sua":"Sua"} stylist <em>está pronta</em></h1><p class="sub">Escolha seu plano e comece hoje.</p>
-  <div class="card" style="margin-bottom:14px">${[["📸","Guarda-roupa digital","fotografe uma vez, ache tudo em segundos"],["✨","Looks com o que você tem","pras suas ocasiões, seu clima e seu estilo"],["🪞","Provador virtual","veja o look antes de vestir ou comprar"],["🧠","Stylist com IA 24h","pergunte qualquer coisa, na personalidade que você escolheu"]].map(f=>`<div class="feat"><span class="ic">${f[0]}</span><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join("")}</div>
+  <div class="card" style="margin-bottom:14px">${[["📸","Guarda-roupa digital","tire foto da peça e a IA recorta o fundo sozinha"],["✨","Look do dia","montado com o que você tem, pra sua ocasião e o clima de hoje"],["🗓️","Plano de 30 dias","um look por dia sem repetir, usando o armário inteiro"],["🧳","Mala de viagem e peças esquecidas","poucas peças que rendem muitos looks"]].map(f=>`<div class="feat"><span class="ic">${f[0]}</span><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join("")}</div>
   <div class="plans" id="pl">${rows()}</div>
   ${cta("Quero começar agora", true, `<p class="fine" id="nt"></p>`, "acc")}
   <div class="faq" style="margin-top:18px"><h1 style="font-size:22px">Perguntas frequentes</h1>
    <details><summary>Qual a diferença entre mensal e vitalício?</summary><p>No mensal você paga R$ 19,90 por mês e cancela quando quiser. No vitalício você paga R$ 97 uma vez só e não tem mensalidade.</p></details>
-   <details><summary>O que eu recebo?</summary><p>Acesso a todas as funções: guarda-roupa digital, looks montados pela IA, provador virtual e conversa com a sua stylist.</p></details>
+   <details><summary>O que eu recebo?</summary><p>Acesso ao app Usaí: guarda-roupa digital, look do dia, looks em volta de qualquer peça, plano de 30 dias, mala de viagem e o seu perfil de paleta e formato de corpo. O link chega no seu e-mail logo depois do pagamento.</p></details>
    <details><summary>Posso cancelar o mensal quando quiser?</summary><p>Sim. Você cancela pela sua conta, sem burocracia, e não tem nova cobrança.</p></details>
    <details><summary>Preciso baixar algum app?</summary><p>Não. Funciona direto no navegador do celular. É só salvar na tela inicial.</p></details>
-   <details><summary>E se eu tiver poucas roupas?</summary><p>Melhor ainda: a stylist mostra quantos looks dá pra montar com pouco e o que vale comprar pra render mais.</p></details>
+   <details><summary>E se eu tiver poucas roupas?</summary><p>Melhor ainda: com 10 peças já dá dezenas de combinações, e o app mostra quantos looks dá pra montar com o que você tem.</p></details>
   </div></div>`;
   const nota=()=>{ const p=CFG.planos.find(x=>x.id===sel); $("nt").textContent=p?p.nota:""; };
   const bind=()=> app.querySelectorAll(".plan").forEach(b=> b.onclick=()=>{ sel=b.dataset.v; A._plano=sel; save(); $("pl").innerHTML=rows(); bind(); nota(); });
