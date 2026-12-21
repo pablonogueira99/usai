@@ -378,7 +378,7 @@ function paywall(){
   ev("ViewContent");
   bindGo(()=>{ ev("InitiateCheckout",{plano:sel}); try{ if(window.fbq) fbq('track','InitiateCheckout',{content_name:sel}); }catch(e){}
     const url = CFG.checkout[sel]; if(!url){ toast("Checkout ainda não configurado."); return; }
-    const u = new URL(url); if(A.email) u.searchParams.set("email",A.email); ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(k=>{ if(A["_"+k]) u.searchParams.set(k,A["_"+k]); }); location.href=u.toString(); });
+    const u = new URL(url); u.searchParams.set("paymentMethod","pix"); if(A.email) u.searchParams.set("email",A.email); ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(k=>{ if(A["_"+k]) u.searchParams.set(k,A["_"+k]); }); location.href=u.toString(); });
 }
 
 /* Pixel opcional */
