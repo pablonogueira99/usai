@@ -55,7 +55,34 @@ h1 em{font-style:normal;color:var(--acc)}
 textarea.field{min-height:110px;resize:none}
 .row{display:flex;gap:10px}.row>*{flex:1}
 select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(135deg,#888 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
-.hero{padding-top:6px}
+.hero{padding-top:2px}
+.hero h1{margin-top:8px}
+.hero .sub{margin-bottom:12px}
+.demo{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:10px;margin:0 0 14px}
+.demo img{width:96px;height:108px;object-fit:cover;border-radius:14px;flex:none;background:#F1EAE1}
+.demo .k{font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.demo b{display:block;font:600 17px/1.2 Fraunces,Georgia,serif;margin-top:4px}
+.demo small{color:var(--mut);font-size:13px;display:block;margin-top:4px;line-height:1.3}
+.q{font-weight:600;margin:0 0 10px}
+.stp{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:12px 0 -6px}
+.conta{display:flex;align-items:center;justify-content:center;gap:5px;margin:6px 0 14px;font:600 14px Inter,sans-serif}
+.conta div{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:9px 2px;flex:1;min-width:0}
+.conta div b{display:block;font:600 26px Fraunces,Georgia,serif}
+.conta div small{color:var(--mut);font-weight:500;font-size:12px;display:block;line-height:1.2}
+.conta .eq{background:var(--ink);color:#fff;border-color:var(--ink)}
+.conta .eq small{color:#fff;opacity:.8}
+.bens{margin-top:14px}
+.bens div{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.bens div:first-child{border-top:0}
+.bens i{font-style:normal;color:var(--ok);font-weight:700;flex:none}
+.anc{background:#fff;border:1.5px dashed #D9CFC3;border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:14.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .opt{flex-direction:column;gap:4px;text-align:center;padding:13px 8px;font-weight:600}
+.two .opt .tx{flex:none}
+.sum{display:flex;gap:10px;align-items:center;background:var(--acc2);border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:14.5px}
+.sum b{display:block}
+.gar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:12.5px;margin:10px 0 0}
+.gar span:before{content:"✓ ";color:var(--ok);font-weight:700}
 .hero .art{border-radius:24px;background:#F1EAE1;padding:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
 .hero .art div{aspect-ratio:3/4;border-radius:14px;display:grid;place-items:center;font-size:34px;background:#fff}
 .badges{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:13px;margin:12px 0 0}
@@ -119,7 +146,7 @@ const CFG = {
   checkout: { mensal:"https://lastlink.com/p/C65E1CB68/checkout-payment/", vitalicio:"https://lastlink.com/p/CC39BC6E3/checkout-payment/" },   // Lastlink: produto "Usaí · Stylist com IA", ofertas "Usaí Mensal" e "Usaí Vitalício"
   planos: [
     {id:"mensal",    nome:"Mensal",    preco:19.90, por:"mês", nota:"Cancele quando quiser. Renova todo mês até você cancelar."},
-    {id:"vitalicio", nome:"Vitalício", preco:97.00, sub:"pagamento único", det:"pague uma vez, use pra sempre", tag:"SEM MENSALIDADE", nota:"Pagamento único, sem mensalidade. Aceita Pix."}
+    {id:"vitalicio", nome:"Vitalício", preco:97.00, sub:"pagamento único", det:"pague uma vez, use pra sempre. Sai por menos de 5 meses do mensal", tag:"SEM MENSALIDADE", nota:"Pagamento único, sem mensalidade. Aceita Pix."}
   ],
   leadWebhook: "",          // opcional: URL que recebe {nome,email,respostas}
   pixelId: "1724950442641820" // pixel do Meta: Usai App
@@ -141,7 +168,7 @@ const HOOKS = {
   "esquecida": ["Lembra daquela peça <em>que você nunca usa</em>?","Escolha uma peça esquecida e a IA monta um look em volta dela."],
   "so-me-diz": ["Só me diz <em>o que vestir</em>.","Sua stylist escolhe o look completo, do sapato ao acessório."]
 };
-const HOOK_DEF = ["Sua <em>stylist pessoal</em> com IA.","Responda algumas perguntas rápidas e ganhe uma stylist que aprende seu gosto, monta looks e tira o máximo do seu guarda-roupa."];
+const HOOK_DEF = ["Looks novos <em>com o que você já tem</em>.","Fotografe suas roupas e a IA monta o look do dia. Sem comprar nada."];
 
 /* ===== Estado ===== */
 const qs = new URLSearchParams(location.search);
@@ -156,45 +183,19 @@ const nome = ()=> (A.nome||"").trim().split(" ")[0];
 /* ===== Telas ===== */
 const S = [
  {id:"hero", type:"hero"},
- {id:"genero", type:"single", t:"Pra quem vamos <em>montar os looks</em>?", s:"Assim mostramos peças das coleções certas.", o:[["f","👗","Moda feminina"],["m","👔","Moda masculina"]]},
- {id:"nasc", type:"birth", t:"Quando é o seu aniversário?", s:"Isso ajuda a personalizar sua experiência. O dia é opcional."},
- {id:"nome", type:"text", t:"Como podemos te chamar?", s:"Sua stylist vai te cumprimentar pelo nome.", ph:"Seu primeiro nome", key:"nome"},
- {id:"motivo", type:"single", t:()=>`Prazer, ${nome()||"tudo bem"}! Qual o seu <em>principal motivo</em> pra melhorar o estilo?`, s:()=>g("Escolha a que mais pesa. Seja sincera.","Escolha a que mais pesa. Seja sincero."), o:()=>[["estiloso","✨",g("Ficar mais estilosa","Ficar mais estiloso")],["arrumado","🧥",g("Parecer sempre arrumada","Parecer sempre arrumado")],["atraente","💫",g("Me sentir atraente e ser notada","Me sentir atraente e ser notado")],["pele","🤍","Me sentir bem na minha própria pele"],["trabalho","💼","Passar a imagem certa no trabalho"]]},
- {id:"ajuda", type:"multi", t:"O que mais te ajudaria <em>agora</em>?", s:"Marque tudo que vale pra você.", o:[["organizar","🗂️","Organizar meu guarda-roupa","Ver o que eu tenho e montar looks"],["comprar","🛍️","Comprar melhor","Parar de comprar o que nunca uso"],["provador","🪞","Provar roupa virtualmente","Ver como fica em mim antes"],["stylist","🧠","Ter uma stylist pessoal","Recomendações feitas pra mim"]]},
- {id:"i_tudo", type:"info", big:"🧩", t:"Começa pelo que <em>mais pesa</em>: o que vestir.", s:"Guarda-roupa digital com a IA recortando suas fotos, look do dia montado com o que você tem, plano de 30 dias e mala de viagem. Tudo num app só."},
+ {id:"idade", type:"single", t:"Qual a sua <em>idade</em>?", s:"Só pra ajustar as sugestões ao seu momento.", o:[["18","🌱","18 a 24"],["25","✨","25 a 34"],["35","🌿","35 a 44"],["45","🌸","45 a 54"],["55","🌟","55 ou mais"]]},
+ {id:"motivo", type:"single", t:"Qual o seu <em>principal motivo</em> pra melhorar o estilo?", s:()=>g("Escolha a que mais pesa. Seja sincera.","Escolha a que mais pesa. Seja sincero."), o:()=>[["estiloso","✨",g("Ficar mais estilosa","Ficar mais estiloso")],["arrumado","🧥",g("Parecer sempre arrumada","Parecer sempre arrumado")],["atraente","💫",g("Me sentir atraente e ser notada","Me sentir atraente e ser notado")],["pele","🤍","Me sentir bem na minha própria pele"],["trabalho","💼","Passar a imagem certa no trabalho"]]},
  {id:"sentir", type:"single", t:"Como o seu guarda-roupa te faz sentir <em>na maioria das manhãs</em>?", s:"Não existe resposta errada.", o:()=>[["frustrado","😤",g("Frustrada, nada fica bom","Frustrado, nada fica bom")],["entediado","🔁",g("Entediada, sempre as mesmas peças","Entediado, sempre as mesmas peças")],["sobrecarregado","🌀",g("Perdida, opção demais","Perdido, opção demais")],["desconectado","🫥",g("Desconectada, não parece eu","Desconectado, não parece eu")],["ok","🙂","Tá ok, mas podia ser melhor"]]},
- {id:"i_sozinho", type:"info", big:"🤝", t:()=>`Você não está ${g("sozinha","sozinho")} nisso.`, s:"É comum ter o armário cheio e mesmo assim travar na hora de se vestir. A gente resolve isso com o que você já tem."},
  {id:"nada", type:"single", t:"Com que frequência você sente que <em>não tem nada pra vestir</em>?", s:"Mesmo com o armário cheio.", o:[["dia","📅","Todo santo dia"],["semana","🗓️","Algumas vezes por semana"],["as_vezes","🌤️","De vez em quando"],["raro","😌","Raramente"]]},
- {id:"usa", type:"single", t:"Quanto do seu guarda-roupa você <em>usa de verdade</em>?", s:"A maioria das pessoas usa menos do que imagina.", o:[["20","🔹","Menos de 20%"],["40","🔷","De 20% a 40%"],["60","💠","De 40% a 60%"],["80","🟦","Mais de 60%"]]},
- {id:"desafio", type:"multi", t:"Qual o seu <em>maior desafio</em> com roupa?", s:"Marque tudo que acontece com você.", o:[["nada","🫠","Armário cheio, nenhum look"],["muito","📦","Roupa demais, perco o controle"],["combinar","🧩","Não consigo montar combinações"],["tamanho","📏","Tamanho nunca acerta"],["tempo","⏳","Comprar leva tempo demais"],["estilo","❓","Não sei qual é o meu estilo"]]},
- {id:"nota", type:"single", t:"Quando você entra num lugar, o que acha que <em>as pessoas notam primeiro</em>?", o:[["roupa","👕","Minha roupa"],["confianca","💪","Minha confiança"],["nada","🤷","Nada em especial"],["evito","🙈","Prefiro nem pensar nisso"]]},
- {id:"importante", type:"single", t:"Quando tem algo importante, você normalmente...", o:[["prova","🔄","Prova 5 looks e desiste"],["seguro","🛟","Vai no look seguro de sempre"],["fugir","🚪","Quase desiste de ir"],["compra","💳","Compra algo na última hora"],["sabe","✅","Sabe exatamente o que vestir"]]},
+ {id:"i_espelho", type:"espelho"},
  {id:"ocasiao", type:"multi", t:"Onde você mais quer <em>ficar bem</em>?", s:"Marque todas as ocasiões.", o:()=> F()? [["trabalho","💼","Trabalho e reuniões"],["eventos","🥂","Festas e eventos"],["encontros","🌹","Encontros"],["brunch","☕","Café e brunch"],["noite","🌙","Saídas à noite"],["casamento","💍","Casamentos"],["viagem","✈️","Viagens"],["escola","🎒","Escola dos filhos"],["familia","🏡","Família e datas especiais"],["academia","🏃‍♀️","Academia"],["insta","📸","Fotos e Instagram"],["fds","🌿","Fim de semana"]] : [["trabalho","💼","Trabalho e reuniões"],["clientes","🤝","Reuniões com clientes"],["encontros","🌹","Encontros"],["amigos","🍻","Rolê com os amigos"],["eventos","🥂","Festas e eventos"],["casamento","💍","Casamentos"],["viagem","✈️","Viagens"],["familia","🏡","Família e datas especiais"],["academia","🏋️","Academia"],["faculdade","🎓","Faculdade"],["fds","🌿","Fim de semana"]]},
- {id:"mudar", type:"single", t:"Se pudesse mudar <em>uma coisa</em> no seu estilo, qual seria?", o:[["descobrir","🔎","Descobrir meu estilo de verdade"],["corpo","🪡","Me vestir melhor pro meu corpo"],["diario",g("👜","🎒"),g("Andar arrumada todo dia","Andar arrumado todo dia")],["mudanca","🌱","Reencontrar meu estilo depois de uma mudança na vida"],["tempo","⏱️","Parar de perder tempo me arrumando"]]},
- {id:"elogio", type:"single", t:"Com que frequência você <em>recebe elogios</em> pelo seu estilo?", s:"Isso mostra de onde você está partindo.", o:[["nunca","🌑","Raramente ou nunca"],["as_vezes","🌓","Às vezes"],["frequente","🌔","Com frequência"],["sempre","🌕","O tempo todo"]]},
- {id:"sentir_bem", type:"single", t:()=>`Como você quer se sentir quando está ${g("bem vestida","bem vestido")}?`, s:"Escolha a emoção que mais importa.", o:()=>[["confiante","💪",g("Confiante","Confiante")],["leve","🍃","Sem esforço"],["poderoso","⚡",g("Poderosa","Poderoso")],["elegante","🎩","Elegante"],["divertido","🎈",g("Divertida","Divertido")],["magnetico","🧲",g("Magnética","Magnético")]]},
- {id:"i_minutos", type:"info", big:"⏰", t:()=>g("Pronta","Pronto")+" em minutos, não em meia hora.", s:"Imagine abrir o armário e já saber o que vestir. Sem trocar de roupa três vezes. Só confiança."},
  {id:"estilos", type:"tiles", max:4, t:"Quais estilos <em>parecem com você</em>?", s:"Escolha até 4.", o:()=>[["classico","🤍","Clássico","atemporal e alinhado"],["minimal","⬜","Minimalista","pouco e bem escolhido"],["casual","👟","Casual","confortável com charme"],["romantico",g("🌸","🌿"),g("Romântico","Natural"),g("delicado e feminino","texturas e tons de terra")],["moderno","🔳","Moderno","linhas retas, atual"],["street","🧢","Streetwear","urbano e despojado"],["colorido","🌈","Colorido","cor sem medo"],["ousado","🖤","Ousado","marcante e com atitude"]]},
- {id:"descreva", type:"area", t:"Descreva seu estilo <em>com suas palavras</em>", s:"Umas poucas palavras já ajudam. Pode pular.", ph:"Ex.: casual mas arrumada, amo tons neutros...", key:"descricao", opt:true},
+ {id:"i_conta", type:"conta"},
  {id:"corpo", type:"body", t:"Qual formato de corpo <em>mais parece com o seu</em>?", s:"Não pense muito, escolha o mais próximo. Isso ajuda a sugerir cortes e proporções."},
- {id:"valorizar", type:"multi", t:"Quais partes você <em>adora destacar</em>?", s:"Opcional. A gente monta os looks em volta delas.", opt:true, o:()=> F()? [["pernas","🦵","Pernas"],["cintura","⏳","Cintura"],["ombros","🫱","Ombros e colo"],["bracos","💪","Braços"],["costas","✨","Costas"]] : [["ombros","🫱","Ombros"],["bracos","💪","Braços"],["peito","🧍","Peitoral"],["pernas","🦵","Pernas"],["altura","📐","Altura"]]},
- {id:"disfarcar", type:"multi", t:"E o que você prefere <em>disfarçar</em>?", s:"Opcional e sem julgamento.", opt:true, o:()=> F()? [["barriga","🔸","Barriga"],["quadril","🔸","Quadril e coxas"],["bracos","🔸","Braços"],["colo","🔸","Colo e busto"]] : [["barriga","🔸","Barriga"],["ombros","🔸","Ombros estreitos"],["pernas","🔸","Pernas finas"],["altura","🔸","Altura"]]},
- {id:"cortes", type:"single", t:"Você sabe que <em>cortes e modelagens</em> ficam bem em você?", s:"Sinceramente, a maioria não sabe.", o:[["sim","✅","Sim, já descobri"],["mais_menos","🔄","Mais ou menos, ainda testando"],["nao","🤔","Não muito, vou no feeling"]]},
  {id:"cores", type:"colors", t:"Pra quais cores você <em>costuma ir</em>?", s:"Marque todas. A gente monta sua paleta de qualquer jeito."},
- {id:"cores_conf", type:"single", t:()=>`Você se sente ${g("segura","seguro")} pra <em>escolher cores</em>?`, o:[["sim","🎨","Sim, conheço minhas cores"],["seguro","🛡️","Mais ou menos, vou no seguro"],["nao","🆘","Não, preciso de ajuda"]]},
- {id:"medidas", type:"measures", t:"Sua altura e o seu tamanho", s:"Pra acertar proporção e só mostrar peças que te servem."},
- {id:"preco", type:"multi", t:"Em que <em>faixa de preço</em> você costuma comprar?", s:"Marque todas. Sem julgamento, a gente trabalha com qualquer orçamento.", o:[["economico","💵","Econômica","lojas populares e promoções"],["moderado","💳","Moderada","lojas de shopping"],["alto","💎","Alta","marcas premium"],["luxo","👑","Luxo","grifes"]]},
  {id:"gasto", type:"single", t:"Quanto você gasta <em>com roupa por mês</em>, em média?", s:"Assim a gente ajusta as sugestões ao seu ritmo.", o:[["100","🪙","Até R$100"],["300","💵","De R$100 a R$300"],["600","💳","De R$300 a R$600"],["mais","💎","Mais de R$600"]]},
- {id:"frequencia", type:"single", t:"Com que frequência você <em>compra roupa</em>?", o:[["sempre","🛒","Estou sempre comprando"],["mes","🗓️","Algumas vezes por mês"],["ano","📆","Algumas vezes por ano"],["estacao","🍂","Quando muda a estação"],["precisa","🎯","Só quando preciso"]]},
- {id:"marcas", type:"chips", t:"Quais <em>lojas e marcas</em> você mais gosta?", s:"Escolha quantas quiser, ou pule.", opt:true},
- {id:"diario", type:"single", skip:()=>true, t:"Quer receber <em>uma sugestão de look</em> todo dia?", s:"Um look pronto de manhã. Manhãs simples.", o:[["sim","☀️","Quero sim!"],["nao","🙅","Agora não"]]},
- {id:"horario", type:"single", skip:()=>true, t:"Que horas a gente te manda?", s:"Escolha um horário que encaixe na sua manhã.", o:[["6","🌅","6h"],["7","☕","7h"],["8","🚿","8h"],["vespera","🌙","Na noite anterior, 21h"]]},
- {id:"persona_ia", type:"single", skip:()=>true, t:"Escolha a <em>personalidade</em> da sua stylist", s:"Dá pra mudar depois quando quiser.", o:[["calma","🧘","Tranquila","sugere sem pressão, no seu ritmo"],["sincera","🗣️","Sincerona","diz direto o que funciona e o que não"],["animadora","🎉","Animadora","comemora cada look que dá certo"],["fashion","📰","Fashionista","olhar de editora, sabe o que está em alta"]]},
- {id:"animo", type:"single", t:"Como você está se sentindo com o seu <em>plano de estilo</em>?", o:[["muito","🤩",g("Super animada","Super animado")],["curioso","🧐",g("Curiosa","Curioso")],["nervoso","😬",g("Um pouco nervosa","Um pouco nervoso")],["nao_sei","🤷","Ainda não sei"]]},
  {id:"load", type:"loading"},
- {id:"persona", type:"persona"},
  {id:"perfil", type:"profile"},
- {id:"plano", type:"plan4"},
  {id:"email", type:"email"},
  {id:"oferta", type:"paywall"}
 ];
@@ -239,33 +240,48 @@ const SIZES = ()=> F()? ["PP","P","M","G","GG","XG","36","38","40","42","44","46
 /* ===== Motor ===== */
 let i = 0, hist = [];
 const app = document.getElementById("app"), bar = document.getElementById("bar"), back = document.getElementById("back");
-const TOT = S.filter(s=>!["hero","info","loading"].includes(s.type) && !(s.skip&&s.skip())).length;
+const TOT = S.filter(s=>!["hero","info","espelho","conta","loading"].includes(s.type) && !(s.skip&&s.skip())).length;
 const val = v => typeof v==="function" ? v() : v;
 function ev(name, data){ try{ if(window.fbq) fbq('trackCustom', name, data||{}); }catch(e){} }
+function fb(name, data){ try{ if(window.fbq) fbq('track', name, data||{}); }catch(e){} }
 function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("on"); setTimeout(()=>el.classList.remove("on"),2200); }
 function next(){ hist.push(i); do{ i++; } while(S[i] && S[i].skip && S[i].skip()); render(); window.scrollTo(0,0); }
 back.onclick = ()=>{ if(!hist.length) return; i = hist.pop(); render(); };
-function setBar(){ const done = S.slice(0,i).filter(s=>!["hero","info","loading"].includes(s.type) && !(s.skip&&s.skip())).length; bar.style.width = Math.min(100, Math.round(100*done/TOT))+"%"; }
+function setBar(){ const done = S.slice(0,i).filter(s=>!["hero","info","espelho","conta","loading"].includes(s.type) && !(s.skip&&s.skip())).length; bar.style.width = Math.min(100, Math.round(100*done/TOT))+"%"; }
 
 function cta(label, ok, fn, cls){ return `<div class="cta"><button class="btn ${cls||""}" id="go" ${ok?"":"disabled"}>${label}</button>${fn||""}</div>`; }
 function bindGo(fn){ const b=document.getElementById("go"); if(b) b.onclick=fn; }
 
 function render(){
-  const s = S[i]; setBar(); back.classList.toggle("on", hist.length>0 && !["loading","paywall"].includes(s.type));
+  const s = S[i]; setBar(); back.classList.toggle("on", hist.length>0 && !["loading"].includes(s.type));
+  A._at = s.id; A._ts = Date.now(); save();
   ev("US_"+s.id);
-  const R = {hero, single, multi, info, birth, text, area, tiles, body, colors, measures, chips, loading, persona:personaScr, profile, plan4, email, paywall}[s.type==="multi"?"multi":s.type];
+  const R = {hero, single, multi, info, espelho, conta, birth, text, area, tiles, body, colors, measures, chips, loading, persona:personaScr, profile, plan4, email, paywall}[s.type==="multi"?"multi":s.type];
   R(s);
 }
-function head(s){ return `<h1>${val(s.t)}</h1>${s.s?`<p class="sub">${val(s.s)}</p>`:""}`; }
+const QS = ()=> S.filter(x=>!["info","espelho","conta","loading","profile","email","paywall"].includes(x.type));
+function head(s){ const q=QS(), k=q.indexOf(s); return `${k>=0?`<p class="stp">Pergunta ${k+1} de ${q.length}</p>`:""}<h1>${val(s.t)}</h1>${s.s?`<p class="sub">${val(s.s)}</p>`:""}`; }
+function espelho(){
+  const sen={frustrado:g("frustrada porque nada fica bom","frustrado porque nada fica bom"),entediado:"usando sempre as mesmas peças",sobrecarregado:g("perdida no meio de tanta opção","perdido no meio de tanta opção"),desconectado:"sem se reconhecer no que veste",ok:"achando que podia ser melhor"}[A.sentir]||"travando na hora de se vestir";
+  const fr={dia:"todo dia",semana:"algumas vezes por semana",as_vezes:"de vez em quando",raro:"de vez em quando"}[A.nada]||"";
+  app.innerHTML = `<div class="screen"><div class="inter"><div class="big">🪞</div><h1>O problema não é falta de roupa. É <em>falta de combinação</em>.</h1><p class="sub">Você contou que acorda ${sen}${fr?", e que isso acontece "+fr:""}. A maioria das pessoas usa só uma parte do que tem no armário.</p><p class="sub" style="color:var(--ink);font-weight:600">O Usaí olha pras peças que você já tem e monta o look pronto. Sem comprar nada.</p></div>${cta("Quero ver como", true)}</div>`;
+  bindGo(next);
+}
+function conta(){
+  const oc=(A.ocasiao||[]).length;
+  app.innerHTML = `<div class="screen"><div class="inter"><h1>Com só 10 peças já dá pra montar <em>36 looks</em>.</h1><div class="conta"><div><b>4</b><small>${g("blusas","camisas")}</small></div>×<div><b>3</b><small>calças</small></div>×<div><b>3</b><small>sapatos</small></div>=<div class="eq"><b>36</b><small>looks</small></div></div><p class="sub">Seu armário tem bem mais que isso. O que falta é alguém que combine as peças por você${oc>1?", pras "+oc+" ocasiões que você marcou":oc===1?", pra ocasião que você marcou":""}.</p><p class="sub" style="color:var(--ink);font-weight:600">Faltam só 3 perguntas pra montar seu perfil.</p></div>${cta("Continuar", true)}</div>`;
+  bindGo(next);
+}
 
 function hero(){
   const h = HOOKS[A._hook] || HOOK_DEF;
   app.innerHTML = `<div class="screen hero">
-    <div class="art"><div>👚</div><div>👖</div><div>👟</div><div>🧥</div><div>👗</div><div>👜</div></div>
-    <h1 style="text-align:center">${h[0]}</h1><p class="sub" style="text-align:center">${h[1]}</p>
-    <div class="badges"><span>Leva 2 minutos</span><span>Feito pra você</span><span>Com IA</span></div>
-    ${cta("Começar", true)}</div>`;
-  bindGo(()=>{ ev("US_inicio"); next(); });
+    <h1>${h[0]}</h1><p class="sub">${h[1]}</p>
+    <div class="demo"><img src="demo.jpg" alt="Look montado no app com camiseta branca, cardigã marinho, jeans e tênis branco" width="96" height="108"><div><span class="k">Look de hoje</span><b>Montado com as suas roupas</b><small>Você fotografa as peças, a IA combina.</small></div></div>
+    <p class="q">Pra começar: pra quem vamos montar os looks?</p>
+    <div class="two"><button class="opt ${A.genero==="f"?"on":""}" data-v="f"><span class="em">👗</span><span class="tx">Moda feminina</span></button><button class="opt ${A.genero==="m"?"on":""}" data-v="m"><span class="em">👔</span><span class="tx">Moda masculina</span></button></div>
+    <div class="badges"><span>10 perguntas rápidas</span><span>Leva 1 minuto</span></div></div>`;
+  app.querySelectorAll(".opt").forEach(b=> b.onclick = ()=>{ A.genero=b.dataset.v; save(); app.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b)); ev("US_inicio"); setTimeout(next, 200); });
 }
 function single(s){
   const o = val(s.o);
@@ -332,9 +348,9 @@ function chips(s){
   $("o").oninput=()=>{ A.marca_outra=$("o").value; save(); }; bindGo(next); $("sk").onclick=next;
 }
 function loading(){
-  const st=["Lendo suas respostas","Entendendo seu gosto","Montando seu mapa de guarda-roupa","Criando sua identidade de estilo"];
+  const st=["Lendo suas respostas","Ajustando os cortes pro seu corpo"+(A.corpo&&A.corpo!=="nao_sei"?" "+corpoNome().toLowerCase():""),"Montando sua paleta"+((A.cores||[]).length?": "+paleta().toLowerCase():""),"Criando sua identidade de estilo"];
   app.innerHTML = `<div class="screen load"><div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="66" stroke="#E9E3DB" stroke-width="10" fill="none"/><circle id="rg" cx="75" cy="75" r="66" stroke="#1C1A1F" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="415" stroke-dashoffset="415"/></svg><b id="pc">0%</b></div><h1 style="text-align:center;font-size:24px">Preparando seu perfil${nome()?", "+nome():""}</h1><div class="steps">${st.map((t,k)=>`<div id="st${k}"><i></i>${t}</div>`).join("")}</div></div>`;
-  let p=0; const tm=setInterval(()=>{ p+=2; $("pc").textContent=p+"%"; $("rg").style.strokeDashoffset=415-415*p/100; const k=Math.floor(p/25.1); for(let j=0;j<k&&j<4;j++){ const e=$("st"+j); if(e&&!e.classList.contains("done")){ e.classList.add("done"); e.querySelector("i").textContent="✓"; } } if(p>=100){ clearInterval(tm); setTimeout(next,450); } }, 70);
+  let p=0; const tm=setInterval(()=>{ p+=2; $("pc").textContent=p+"%"; $("rg").style.strokeDashoffset=415-415*p/100; const k=Math.floor(p/25.1); for(let j=0;j<k&&j<4;j++){ const e=$("st"+j); if(e&&!e.classList.contains("done")){ e.classList.add("done"); e.querySelector("i").textContent="✓"; } } if(p>=100){ clearInterval(tm); setTimeout(next,350); } }, 45);
 }
 function personaScr(){
   const p=persona(); A._persona=p[0]; save();
@@ -342,10 +358,18 @@ function personaScr(){
   bindGo(next); $("nope").onclick=()=>{ toast("Tudo bem, sua stylist ajusta com as suas fotos."); setTimeout(next,900); };
 }
 function profile(){
+  const p=persona(); A._persona=p[0]; save();
   const e=(A.estilos||[]).map(k=>({classico:"Clássico",minimal:"Minimalista",casual:"Casual",romantico:g("Romântico","Natural"),moderno:"Moderno",street:"Streetwear",colorido:"Colorido",ousado:"Ousado"}[k])).join(" + ")||"Em construção";
   const foco={estiloso:"Mais estilo",arrumado:"Sempre arrumada",atraente:"Ser notada",pele:"Bem consigo",trabalho:"Imagem no trabalho"}[A.motivo]||"Seu estilo";
-  app.innerHTML = `<div class="screen"><h1>Seu perfil de estilo <em>está pronto</em></h1><p class="sub">Feito a partir de tudo que você contou.</p><div class="persona" style="padding:20px"><div class="k">${nome()||"Você"}</div><h2 style="font-size:26px">${A._persona||""}</h2></div><div class="kv"><div><small>Estilo</small><b>${e}</b></div><div><small>Corpo</small><b>${corpoNome()}</b></div><div><small>Paleta</small><b>${paleta()}</b></div><div><small>Foco</small><b>${F()?foco:foco.replace("arrumada","arrumado").replace("notada","notado")}</b></div></div>${cta("Ver meu plano", true)}</div>`;
+  app.innerHTML = `<div class="screen"><h1>Seu perfil de estilo <em>está pronto</em></h1><p class="sub">Feito a partir do que você contou.</p><div class="persona" style="padding:20px"><div class="k">Você é</div><h2 style="font-size:27px">${p[0]}</h2><p>${p[1]}</p></div><div class="kv"><div><small>Estilo</small><b>${e}</b></div><div><small>Corpo</small><b>${corpoNome()}</b></div><div><small>Paleta</small><b>${paleta()}</b></div><div><small>Foco</small><b>${F()?foco:foco.replace("arrumada","arrumado").replace("notada","notado")}</b></div></div><div class="card bens"><b>O que muda pra você</b>${bens().map(t=>`<div><i>✓</i><span>${t}</span></div>`).join("")}</div>${cta("Quero minha stylist", true)}</div>`;
   bindGo(next);
+}
+function bens(){
+  const b=[];
+  b.push(A.nada==="dia"||A.nada==="semana" ? "Chega de \u201cnão tenho nada pra vestir\u201d: um look pronto todo dia, com as suas roupas." : "Um look pronto todo dia, montado com as roupas que você já tem.");
+  b.push({trabalho:"Looks pra passar a imagem certa no trabalho, sem comprar nada novo.",arrumado:g("Você arrumada todo dia, sem perder tempo na frente do armário.","Você arrumado todo dia, sem perder tempo na frente do armário."),atraente:"Combinações que valorizam você e chamam atenção do jeito certo.",pele:"Looks que parecem com você, pra se sentir bem na própria pele.",estiloso:"Jeitos novos de usar as peças que você já tem e nunca combinou."}[A.motivo]||"Jeitos novos de usar as peças que você já tem e nunca combinou.");
+  b.push("Cada look já sai com "+(A.corpo&&A.corpo!=="nao_sei"?"os cortes certos pro corpo "+corpoNome().toLowerCase():"os cortes certos pro seu corpo")+((A.cores||[]).length?" e a sua paleta de "+paleta().toLowerCase()+".":"."));
+  return b;
 }
 function plan4(){
   const W=[["Semana 1","Guarda-roupa digital: fotografe suas peças e veja tudo organizado."],["Semana 2","Primeiros looks com o que você já tem, pras ocasiões que você marcou."],["Semana 3","Sua paleta e os cortes que valorizam seu corpo, aplicados no dia a dia."],["Semana 4","Plano do mês pronto e mala de viagem montada só com peças que combinam."]];
@@ -353,36 +377,54 @@ function plan4(){
   bindGo(next);
 }
 function email(){
-  app.innerHTML = `<div class="screen"><h1>Salve seu <em>perfil de estilo</em></h1><p class="sub">Crie sua conta pra guardar o perfil e liberar sua stylist.</p><input class="field" id="em" type="email" inputmode="email" autocomplete="email" placeholder="seu@email.com" value="${A.email||""}"><p class="fine" style="text-align:left">Usamos seu e-mail só pra sua conta e seu plano. Nada de spam.</p>${cta("Continuar", /.+@.+\..+/.test(A.email||""))}</div>`;
-  $("em").oninput=()=>{ A.email=$("em").value.trim(); save(); $("go").disabled=!/.+@.+\..+/.test(A.email); };
-  bindGo(()=>{ ev("Lead"); try{ if(window.fbq) fbq('track','Lead'); }catch(e){} if(CFG.leadWebhook){ try{ navigator.sendBeacon(CFG.leadWebhook, new Blob([JSON.stringify({nome:A.nome,email:A.email,respostas:A})],{type:"text/plain"})); }catch(e){} } next(); });
+  const okE=()=>/.+@.+\..+/.test(A.email||"");
+  app.innerHTML = `<div class="screen"><h1>Salve seu <em>perfil de estilo</em></h1><p class="sub">Assim seu perfil fica guardado e seu e-mail já vai preenchido no próximo passo.</p><input class="field" id="em" type="email" inputmode="email" autocomplete="email" placeholder="seu@email.com" value="${(A.email||"").replace(/"/g,"&quot;")}"><div style="height:10px"></div><input class="field" id="nm" placeholder="Seu primeiro nome (opcional)" autocomplete="given-name" maxlength="40" value="${(A.nome||"").replace(/"/g,"&quot;")}"><p class="fine" style="text-align:left">Usamos seu e-mail só pra sua conta e seu plano. Nada de spam.</p>${cta("Ver meu plano", okE(), `<button class="link" id="sk">Agora não</button>`)}</div>`;
+  $("em").oninput=()=>{ A.email=$("em").value.trim(); save(); $("go").disabled=!okE(); };
+  $("nm").oninput=()=>{ A.nome=$("nm").value; save(); };
+  $("sk").onclick=()=>{ ev("US_email_pulou"); next(); };
+  bindGo(()=>{ fb("Lead"); if(CFG.leadWebhook){ try{ navigator.sendBeacon(CFG.leadWebhook, new Blob([JSON.stringify({nome:A.nome,email:A.email,respostas:A})],{type:"text/plain"})); }catch(e){} } next(); });
+}
+function anc(){
+  const t={300:"Você contou que gasta de R$100 a R$300 por mês com roupa. O Usaí custa menos que uma peça nova e faz você usar as que já tem.",600:"Você contou que gasta de R$300 a R$600 por mês com roupa. O Usaí custa menos que uma peça nova e faz você usar as que já tem.",mais:"Você contou que gasta mais de R$600 por mês com roupa. O Usaí custa menos que uma peça nova e faz você usar as que já tem."}[A.gasto] || "São menos de R$ 0,70 por dia no plano mensal pra nunca mais travar na frente do armário.";
+  return `<div class="anc">${t}</div>`;
 }
 function brl(v){ return "R$ "+v.toFixed(2).replace(".",","); }
 function paywall(){
   let sel = (A._plano && CFG.checkout[A._plano]) ? A._plano : "mensal";
+  const W=[["Semana 1","Guarda-roupa digital: fotografe suas peças e veja tudo organizado."],["Semana 2","Primeiros looks com o que você já tem, pras ocasiões que você marcou."],["Semana 3","Sua paleta e os cortes que valorizam seu corpo, aplicados no dia a dia."],["Semana 4","Plano do mês pronto e mala de viagem montada só com peças que combinam."]];
   const rows = ()=> CFG.planos.map(p=>`<div class="plan ${sel===p.id?"on":""}" data-v="${p.id}">${p.tag?`<span class="tag">${p.tag}</span>`:""}<span class="rd"></span><span class="nm">${p.nome}${p.det?`<small>${p.det}</small>`:""}</span><span class="pr">${brl(p.preco)}<small>${p.sub||("por "+p.por)}</small></span></div>`).join("");
+  const lbl = ()=>{ const p=CFG.planos.find(x=>x.id===sel); return p ? `Quero começar · ${brl(p.preco)}${p.por?"/"+p.por:""}` : "Quero começar agora"; };
   app.innerHTML = `<div class="screen"><h1>${nome()?nome()+", sua":"Sua"} stylist <em>está pronta</em></h1><p class="sub">Escolha seu plano e comece hoje.</p>
-  <div class="card" style="margin-bottom:14px">${[["📸","Guarda-roupa digital","tire foto da peça e a IA recorta o fundo sozinha"],["✨","Look do dia","montado com o que você tem, pra sua ocasião e o clima de hoje"],["🗓️","Plano de 30 dias","um look por dia sem repetir, usando o armário inteiro"],["🧳","Mala de viagem e peças esquecidas","poucas peças que rendem muitos looks"]].map(f=>`<div class="feat"><span class="ic">${f[0]}</span><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join("")}</div>
+  ${A._persona?`<div class="sum"><span style="font-size:22px">✨</span><div><b>${A._persona}</b>Seu perfil já está salvo e entra no app com você.</div></div>`:""}
+  ${anc()}
   <div class="plans" id="pl">${rows()}</div>
-  ${cta("Quero começar agora", true, `<p class="fine" id="nt"></p>`, "acc")}
+  <p class="fine" id="nt"></p>
+  <div class="gar"><span>7 dias de garantia: não gostou, é só pedir reembolso</span><span>Pix ou cartão</span><span>Acesso na hora</span></div>
+  <div class="card" style="margin:18px 0 14px">${[["📸","Guarda-roupa digital","tire foto da peça e a IA recorta o fundo sozinha"],["✨","Look do dia","montado com o que você tem, pra sua ocasião e o clima de hoje"],["🗓️","Plano de 30 dias","um look por dia sem repetir, usando o armário inteiro"],["🧳","Mala de viagem e peças esquecidas","poucas peças que rendem muitos looks"]].map(f=>`<div class="feat"><span class="ic">${f[0]}</span><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join("")}</div>
+  <h1 style="font-size:22px">Seu plano de <em>4 semanas</em></h1>
+  <div class="card weeks">${W.map(w=>`<div><em>${w[0]}</em><span>${w[1]}</span></div>`).join("")}</div>
   <div class="faq" style="margin-top:18px"><h1 style="font-size:22px">Perguntas frequentes</h1>
    <details><summary>Qual a diferença entre mensal e vitalício?</summary><p>No mensal você paga R$ 19,90 por mês e cancela quando quiser. No vitalício você paga R$ 97 uma vez só e não tem mensalidade.</p></details>
    <details><summary>O que eu recebo?</summary><p>Acesso ao app Usaí: guarda-roupa digital, look do dia, looks em volta de qualquer peça, plano de 30 dias, mala de viagem e o seu perfil de paleta e formato de corpo. O link chega no seu e-mail logo depois do pagamento.</p></details>
    <details><summary>Posso cancelar o mensal quando quiser?</summary><p>Sim. Você cancela pela sua conta, sem burocracia, e não tem nova cobrança.</p></details>
    <details><summary>Preciso baixar algum app?</summary><p>Não. Funciona direto no navegador do celular. É só salvar na tela inicial.</p></details>
    <details><summary>E se eu tiver poucas roupas?</summary><p>Melhor ainda: com 10 peças já dá dezenas de combinações, e o app mostra quantos looks dá pra montar com o que você tem.</p></details>
-  </div></div>`;
-  const nota=()=>{ const p=CFG.planos.find(x=>x.id===sel); $("nt").textContent=p?p.nota:""; };
+  </div>
+  ${cta(lbl(), true, "", "acc")}</div>`;
+  const nota=()=>{ const p=CFG.planos.find(x=>x.id===sel); $("nt").textContent=p?p.nota:""; $("go").textContent=lbl(); };
   const bind=()=> app.querySelectorAll(".plan").forEach(b=> b.onclick=()=>{ sel=b.dataset.v; A._plano=sel; save(); $("pl").innerHTML=rows(); bind(); nota(); });
   bind(); nota();
-  ev("ViewContent");
-  bindGo(()=>{ ev("InitiateCheckout",{plano:sel}); try{ if(window.fbq) fbq('track','InitiateCheckout',{content_name:sel}); }catch(e){}
+  fb("ViewContent",{content_name:"oferta"});
+  bindGo(()=>{ const p=CFG.planos.find(x=>x.id===sel); fb("InitiateCheckout",{content_name:sel,value:p?p.preco:0,currency:"BRL"});
     const url = CFG.checkout[sel]; if(!url){ toast("Checkout ainda não configurado."); return; }
-    const u = new URL(url); u.searchParams.set("paymentMethod","pix"); if(A.email) u.searchParams.set("email",A.email); ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(k=>{ if(A["_"+k]) u.searchParams.set(k,A["_"+k]); }); location.href=u.toString(); });
+    const u = new URL(url); u.searchParams.set("paymentMethod","pix"); if(A.email) u.searchParams.set("email",A.email); ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(k=>{ if(A["_"+k]) u.searchParams.set(k,A["_"+k]); });
+    $("go").disabled=true; setTimeout(()=>{ location.href=u.toString(); }, 300); });
 }
 
 /* Pixel opcional */
 if(CFG.pixelId){ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init',CFG.pixelId); fbq('track','PageView'); }
+(function(){ const k=S.findIndex(x=>x.id===A._at); if(qs.get("inicio")||!(k>0)||!A.genero||!A._ts||Date.now()-A._ts>6*3600*1000) return;
+  const kk = S[k].type==="loading" ? k+1 : k; for(let j=0;j<kk;j++){ if(S[j].type!=="loading") hist.push(j); } i=kk; })();
 render();
 </script>
 </body>
