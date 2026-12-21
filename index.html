@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Usaí · Sua stylist com IA</title>
+<meta name="theme-color" content="#FBF8F4">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF8F4;--card:#FFFFFF;--ink:#1C1A1F;--mut:#6E6A73;--line:#E9E3DB;--acc:#D9603F;--acc2:#F3E1D8;--ok:#2F7D5B;--sel:#1C1A1F;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:460px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 20px calc(20px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;background:var(--bg);z-index:5;padding:14px 0 10px;display:flex;align-items:center;gap:12px}
+.back{width:36px;height:36px;border:0;background:transparent;border-radius:50%;font-size:22px;color:var(--ink);cursor:pointer;visibility:hidden}
+.back.on{visibility:visible}
+.logo{font:700 19px Inter,system-ui,sans-serif;letter-spacing:-.4px;flex:1;display:flex;align-items:center;justify-content:center;gap:8px}
+.logo .mk{width:26px;height:26px;flex:none}
+.logo i{color:var(--acc);font-style:normal}
+.prog{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin:0 0 6px}
+.prog b{display:block;height:100%;width:0;background:var(--ink);border-radius:4px;transition:width .35s ease}
+main{flex:1;display:flex;flex-direction:column}
+.screen{flex:1;display:flex;flex-direction:column;animation:in .28s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font:600 28px/1.15 Fraunces,Georgia,serif;letter-spacing:-.4px;margin:14px 0 8px}
+h1 em{font-style:normal;color:var(--acc)}
+.sub{color:var(--mut);margin:0 0 18px;font-size:15px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:15px 16px;font:500 16px Inter,sans-serif;color:var(--ink);cursor:pointer;transition:border-color .15s,transform .1s,background .15s}
+.opt:active{transform:scale(.985)}
+.opt .em{font-size:24px;width:30px;text-align:center;flex:none}
+.opt .tx{flex:1}.opt .tx small{display:block;color:var(--mut);font-weight:400;font-size:13.5px;margin-top:2px}
+.opt .ck{width:22px;height:22px;border-radius:7px;border:1.5px solid #CFC7BD;flex:none;display:grid;place-items:center;font-size:13px;color:#fff}
+.opt.on{border-color:var(--sel);background:#FFFDFB}
+.opt.on .ck{background:var(--sel);border-color:var(--sel)}
+.opt.on .ck:after{content:"✓"}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px 12px 14px;text-align:center;cursor:pointer;font:600 15px Inter,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+.tile.on{border-color:var(--sel)}
+.tile.on:after{content:"✓";position:absolute;top:8px;right:10px;width:20px;height:20px;border-radius:50%;background:var(--sel);color:#fff;font-size:12px;display:grid;place-items:center}
+.tile small{font-weight:400;color:var(--mut);font-size:12.5px}
+.sw{display:flex;gap:4px}.sw span{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.08)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:10px 14px;font:500 15px Inter,sans-serif;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cta{margin-top:auto;padding-top:18px;position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.btn{width:100%;border:0;border-radius:16px;background:var(--ink);color:#fff;font:600 17px Inter,sans-serif;padding:17px 18px;cursor:pointer;transition:opacity .15s}
+.btn[disabled]{opacity:.35;cursor:default}
+.btn.acc{background:var(--acc)}
+.link{display:block;margin:12px auto 0;background:none;border:0;color:var(--mut);font:500 14px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.field{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:16px;font:500 17px Inter,sans-serif;color:var(--ink);outline:none}
+.field:focus{border-color:var(--ink)}
+textarea.field{min-height:110px;resize:none}
+.row{display:flex;gap:10px}.row>*{flex:1}
+select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(135deg,#888 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.hero{padding-top:6px}
+.hero .art{border-radius:24px;background:#F1EAE1;padding:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
+.hero .art div{aspect-ratio:3/4;border-radius:14px;display:grid;place-items:center;font-size:34px;background:#fff}
+.badges{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:13px;margin:12px 0 0}
+.badges span:before{content:"• ";color:var(--acc)}
+.badges span:first-child:before{content:""}
+.inter{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:10px 0}
+.inter .big{font-size:56px;margin-bottom:6px}
+.inter h1{font-size:30px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px}
+.feat{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:12px 0;border-top:1px solid var(--line)}
+.feat:first-child{border-top:0}
+.feat b{display:block}.feat span{color:var(--mut);font-size:14px}
+.feat .ic{width:40px;height:40px;border-radius:12px;background:var(--acc2);display:grid;place-items:center;font-size:20px;flex:none}
+.load{flex:1;display:flex;flex-direction:column;justify-content:center}
+.ring{width:150px;height:150px;margin:8px auto 18px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 32px Fraunces,serif}
+.steps div{display:flex;align-items:center;gap:10px;padding:9px 0;color:var(--mut);font-weight:500}
+.steps div i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px}
+.steps div.done{color:var(--ink)}.steps div.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.persona{border-radius:26px;padding:26px 20px;color:#fff;text-align:center;background:linear-gradient(160deg,#2A2530,#5B4B62)}
+.persona .k{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.persona h2{font:600 30px/1.1 Fraunces,serif;margin:10px 0 8px}
+.persona p{opacity:.9;margin:0}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kv div{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px}
+.kv small{color:var(--mut);display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.kv b{display:block;margin-top:4px}
+.weeks div{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.weeks div:first-child{border-top:0}
+.weeks em{font-style:normal;font:600 13px Inter;background:var(--acc2);color:var(--acc);border-radius:999px;padding:4px 10px;height:fit-content;white-space:nowrap}
+.plans{display:flex;flex-direction:column;gap:10px}
+.plan{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:16px;cursor:pointer;position:relative}
+.plan.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.plan .rd{width:22px;height:22px;border-radius:50%;border:1.5px solid #CFC7BD;flex:none}
+.plan.on .rd{border:7px solid var(--ink)}
+.plan .nm{flex:1;font-weight:600}.plan .nm small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.plan .pr{text-align:right;font-weight:700}.plan .pr small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.plan .tag{position:absolute;top:-10px;right:14px;background:var(--acc);color:#fff;font:700 11px Inter;border-radius:999px;padding:4px 9px;letter-spacing:.03em}
+.fine{color:var(--mut);font-size:12.5px;text-align:center;margin:12px 0 0}
+.faq details{border-top:1px solid var(--line);padding:12px 0}
+.faq summary{font-weight:600;cursor:pointer}
+.faq p{color:var(--mut);margin:8px 0 0;font-size:14.5px}
+.sil{width:46px;height:70px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><button class="back" id="back" aria-label="Voltar">‹</button><div class="logo"><svg class="mk" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#111"/><path d="M35.6 40.8V56.1A14.4 14.4 0 0 0 64.4 56.1" fill="none" stroke="#fff" stroke-width="10.9" stroke-linecap="round"/><path d="M64.4 40.8V75.9" stroke="#fff" stroke-width="10.9"/><circle cx="64.4" cy="40.8" r="5.45" fill="#fff"/><circle cx="67.2" cy="28.7" r="4.8" fill="#E85A3C"/></svg><span>usa<i>í</i></span></div><div style="width:36px"></div></header>
+  <div class="prog"><b id="bar"></b></div>
+  <main id="app"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ===== Config (trocar aqui) ===== */
+const CFG = {
+  marca: "Usaí",
+  checkout: { mensal:"https://lastlink.com/p/C65E1CB68/checkout-payment/", anual:"https://lastlink.com/p/C65E1CB68/checkout-payment/" },   // Lastlink: produto "Usaí · Stylist com IA", oferta "Lookia Assinatura" (planos mensal e anual)
+  planos: [
+    {id:"mensal",  nome:"Mensal",  preco:24.90, por:"mês"},
+    {id:"anual",   nome:"Anual",   preco:149.90, por:"ano", mes:12.49, tag:"MENOS DE R$13 POR MÊS"}
+  ],
+  leadWebhook: "",          // opcional: URL que recebe {nome,email,respostas}
+  pixelId: ""               // opcional: pixel do Meta
+};
+
+/* ===== Ganchos da 1ª tela (?hook=) ===== */
+const HOOKS = {
+  "guarda-roupa": ["Todo o seu guarda-roupa <em>na palma da mão</em>.","Fotografe suas roupas uma vez e encontre qualquer peça sem revirar o armário."],
+  "nada-pra-vestir": ["Armário cheio e <em>nada pra vestir</em>?","Sua stylist com IA transforma o que você já tem em looks novos todo dia."],
+  "mesmos-looks": ["Cansada de usar <em>os mesmos 5 looks</em>?","A IA encontra jeitos novos de usar suas peças favoritas a semana inteira."],
+  "vestir-melhor": ["Vista-se melhor <em>com o que já tem</em>.","Descubra que cores, camadas e sapatos fecham o seu look."],
+  "peca-nova": ["Comprou uma peça nova?","Escolha a peça e veja como combinar com o que já está no seu armário."],
+  "em-minutos": ["Pronta <em>em minutos</em>, não em meia hora.","Planeje os looks da semana e acorde sabendo o que vestir."],
+  "viagem": ["Leve menos. <em>Use mais.</em>","Monte a mala da viagem com poucas peças que combinam entre si."],
+  "sem-comprar": ["Looks novos <em>sem comprar roupa nova</em>.","Antes de gastar, veja combinações que você nunca tentou."],
+  "devolver": ["Fico ou devolvo?","Antes de tirar a etiqueta, veja como a peça combina com o que você tem."],
+  "segunda-opiniao": ["Precisa de uma <em>segunda opinião</em>?","Mostre seu look pra stylist e receba uma dica do que mudar."],
+  "cores": ["Quais cores <em>combinam</em>?","Aprenda a combinar cores usando as roupas do seu próprio armário."],
+  "esquecida": ["Lembra daquela peça <em>que você nunca usa</em>?","Escolha uma peça esquecida e a IA monta um look em volta dela."],
+  "so-me-diz": ["Só me diz <em>o que vestir</em>.","Sua stylist escolhe o look completo, do sapato ao acessório."]
+};
+const HOOK_DEF = ["Sua <em>stylist pessoal</em> com IA.","Responda algumas perguntas rápidas e ganhe uma stylist que aprende seu gosto, monta looks e tira o máximo do seu guarda-roupa."];
+
+/* ===== Estado ===== */
+const qs = new URLSearchParams(location.search);
+let A = {}; try{ A = JSON.parse(localStorage.getItem("usai_a")||"{}"); }catch(e){}
+function save(){ try{ localStorage.setItem("usai_a", JSON.stringify(A)); }catch(e){} }
+A._hook = qs.get("hook") || A._hook || "";
+["utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid"].forEach(k=>{ if(qs.get(k)) A["_"+k]=qs.get(k); });
+const F = ()=> A.genero!=="m";                // feminino?
+const g = (f,m)=> F()? f : m;                 // texto por gênero
+const nome = ()=> (A.nome||"").trim().split(" ")[0];
+
+/* ===== Telas ===== */
+const S = [
+ {id:"hero", type:"hero"},
+ {id:"genero", type:"single", t:"Pra quem vamos <em>montar os looks</em>?", s:"Assim mostramos peças das coleções certas.", o:[["f","👗","Moda feminina"],["m","👔","Moda masculina"]]},
+ {id:"nasc", type:"birth", t:"Quando é o seu aniversário?", s:"Isso ajuda a personalizar sua experiência. O dia é opcional."},
+ {id:"nome", type:"text", t:"Como podemos te chamar?", s:"Sua stylist vai te cumprimentar pelo nome.", ph:"Seu primeiro nome", key:"nome"},
+ {id:"motivo", type:"single", t:()=>`Prazer, ${nome()||"tudo bem"}! Qual o seu <em>principal motivo</em> pra melhorar o estilo?`, s:()=>g("Escolha a que mais pesa. Seja sincera.","Escolha a que mais pesa. Seja sincero."), o:()=>[["estiloso","✨",g("Ficar mais estilosa","Ficar mais estiloso")],["arrumado","🧥",g("Parecer sempre arrumada","Parecer sempre arrumado")],["atraente","💫",g("Me sentir atraente e ser notada","Me sentir atraente e ser notado")],["pele","🤍","Me sentir bem na minha própria pele"],["trabalho","💼","Passar a imagem certa no trabalho"]]},
+ {id:"ajuda", type:"multi", t:"O que mais te ajudaria <em>agora</em>?", s:"Marque tudo que vale pra você.", o:[["organizar","🗂️","Organizar meu guarda-roupa","Ver o que eu tenho e montar looks"],["comprar","🛍️","Comprar melhor","Parar de comprar o que nunca uso"],["provador","🪞","Provar roupa virtualmente","Ver como fica em mim antes"],["stylist","🧠","Ter uma stylist pessoal","Recomendações feitas pra mim"]]},
+ {id:"i_tudo", type:"info", big:"🧩", t:"A gente faz <em>tudo isso</em> e mais.", s:"Guarda-roupa digital, looks montados com o que você tem, compras certeiras e uma stylist que aprende seu gosto. Tudo num app só."},
+ {id:"sentir", type:"single", t:"Como o seu guarda-roupa te faz sentir <em>na maioria das manhãs</em>?", s:"Não existe resposta errada.", o:()=>[["frustrado","😤",g("Frustrada, nada fica bom","Frustrado, nada fica bom")],["entediado","🔁",g("Entediada, sempre as mesmas peças","Entediado, sempre as mesmas peças")],["sobrecarregado","🌀",g("Perdida, opção demais","Perdido, opção demais")],["desconectado","🫥",g("Desconectada, não parece eu","Desconectado, não parece eu")],["ok","🙂","Tá ok, mas podia ser melhor"]]},
+ {id:"i_sozinho", type:"info", big:"🤝", t:()=>`Você não está ${g("sozinha","sozinho")} nisso.`, s:"É comum ter o armário cheio e mesmo assim travar na hora de se vestir. A gente resolve isso com o que você já tem."},
+ {id:"nada", type:"single", t:"Com que frequência você sente que <em>não tem nada pra vestir</em>?", s:"Mesmo com o armário cheio.", o:[["dia","📅","Todo santo dia"],["semana","🗓️","Algumas vezes por semana"],["as_vezes","🌤️","De vez em quando"],["raro","😌","Raramente"]]},
+ {id:"usa", type:"single", t:"Quanto do seu guarda-roupa você <em>usa de verdade</em>?", s:"A maioria das pessoas usa menos do que imagina.", o:[["20","🔹","Menos de 20%"],["40","🔷","De 20% a 40%"],["60","💠","De 40% a 60%"],["80","🟦","Mais de 60%"]]},
+ {id:"desafio", type:"multi", t:"Qual o seu <em>maior desafio</em> com roupa?", s:"Marque tudo que acontece com você.", o:[["nada","🫠","Armário cheio, nenhum look"],["muito","📦","Roupa demais, perco o controle"],["combinar","🧩","Não consigo montar combinações"],["tamanho","📏","Tamanho nunca acerta"],["tempo","⏳","Comprar leva tempo demais"],["estilo","❓","Não sei qual é o meu estilo"]]},
+ {id:"nota", type:"single", t:"Quando você entra num lugar, o que acha que <em>as pessoas notam primeiro</em>?", o:[["roupa","👕","Minha roupa"],["confianca","💪","Minha confiança"],["nada","🤷","Nada em especial"],["evito","🙈","Prefiro nem pensar nisso"]]},
+ {id:"importante", type:"single", t:"Quando tem algo importante, você normalmente...", o:[["prova","🔄","Prova 5 looks e desiste"],["seguro","🛟","Vai no look seguro de sempre"],["fugir","🚪","Quase desiste de ir"],["compra","💳","Compra algo na última hora"],["sabe","✅","Sabe exatamente o que vestir"]]},
+ {id:"ocasiao", type:"multi", t:"Onde você mais quer <em>ficar bem</em>?", s:"Marque todas as ocasiões.", o:()=> F()? [["trabalho","💼","Trabalho e reuniões"],["eventos","🥂","Festas e eventos"],["encontros","🌹","Encontros"],["brunch","☕","Café e brunch"],["noite","🌙","Saídas à noite"],["casamento","💍","Casamentos"],["viagem","✈️","Viagens"],["escola","🎒","Escola dos filhos"],["familia","🏡","Família e datas especiais"],["academia","🏃‍♀️","Academia"],["insta","📸","Fotos e Instagram"],["fds","🌿","Fim de semana"]] : [["trabalho","💼","Trabalho e reuniões"],["clientes","🤝","Reuniões com clientes"],["encontros","🌹","Encontros"],["amigos","🍻","Rolê com os amigos"],["eventos","🥂","Festas e eventos"],["casamento","💍","Casamentos"],["viagem","✈️","Viagens"],["familia","🏡","Família e datas especiais"],["academia","🏋️","Academia"],["faculdade","🎓","Faculdade"],["fds","🌿","Fim de semana"]]},
+ {id:"mudar", type:"single", t:"Se pudesse mudar <em>uma coisa</em> no seu estilo, qual seria?", o:[["descobrir","🔎","Descobrir meu estilo de verdade"],["corpo","🪡","Me vestir melhor pro meu corpo"],["diario",g("👜","🎒"),g("Andar arrumada todo dia","Andar arrumado todo dia")],["mudanca","🌱","Reencontrar meu estilo depois de uma mudança na vida"],["tempo","⏱️","Parar de perder tempo me arrumando"]]},
+ {id:"elogio", type:"single", t:"Com que frequência você <em>recebe elogios</em> pelo seu estilo?", s:"Isso mostra de onde você está partindo.", o:[["nunca","🌑","Raramente ou nunca"],["as_vezes","🌓","Às vezes"],["frequente","🌔","Com frequência"],["sempre","🌕","O tempo todo"]]},
+ {id:"sentir_bem", type:"single", t:()=>`Como você quer se sentir quando está ${g("bem vestida","bem vestido")}?`, s:"Escolha a emoção que mais importa.", o:()=>[["confiante","💪",g("Confiante","Confiante")],["leve","🍃","Sem esforço"],["poderoso","⚡",g("Poderosa","Poderoso")],["elegante","🎩","Elegante"],["divertido","🎈",g("Divertida","Divertido")],["magnetico","🧲",g("Magnética","Magnético")]]},
+ {id:"i_minutos", type:"info", big:"⏰", t:()=>g("Pronta","Pronto")+" em minutos, não em meia hora.", s:"Imagine abrir o armário e já saber o que vestir. Sem trocar de roupa três vezes. Só confiança."},
+ {id:"estilos", type:"tiles", max:4, t:"Quais estilos <em>parecem com você</em>?", s:"Escolha até 4.", o:()=>[["classico","🤍","Clássico","atemporal e alinhado"],["minimal","⬜","Minimalista","pouco e bem escolhido"],["casual","👟","Casual","confortável com charme"],["romantico",g("🌸","🌿"),g("Romântico","Natural"),g("delicado e feminino","texturas e tons de terra")],["moderno","🔳","Moderno","linhas retas, atual"],["street","🧢","Streetwear","urbano e despojado"],["colorido","🌈","Colorido","cor sem medo"],["ousado","🖤","Ousado","marcante e com atitude"]]},
+ {id:"descreva", type:"area", t:"Descreva seu estilo <em>com suas palavras</em>", s:"Umas poucas palavras já ajudam. Pode pular.", ph:"Ex.: casual mas arrumada, amo tons neutros...", key:"descricao", opt:true},
+ {id:"corpo", type:"body", t:"Qual formato de corpo <em>mais parece com o seu</em>?", s:"Não pense muito, escolha o mais próximo. Isso ajuda a sugerir cortes e proporções."},
+ {id:"valorizar", type:"multi", t:"Quais partes você <em>adora destacar</em>?", s:"Opcional. A gente monta os looks em volta delas.", opt:true, o:()=> F()? [["pernas","🦵","Pernas"],["cintura","⏳","Cintura"],["ombros","🫱","Ombros e colo"],["bracos","💪","Braços"],["costas","✨","Costas"]] : [["ombros","🫱","Ombros"],["bracos","💪","Braços"],["peito","🧍","Peitoral"],["pernas","🦵","Pernas"],["altura","📐","Altura"]]},
+ {id:"disfarcar", type:"multi", t:"E o que você prefere <em>disfarçar</em>?", s:"Opcional e sem julgamento.", opt:true, o:()=> F()? [["barriga","🔸","Barriga"],["quadril","🔸","Quadril e coxas"],["bracos","🔸","Braços"],["colo","🔸","Colo e busto"]] : [["barriga","🔸","Barriga"],["ombros","🔸","Ombros estreitos"],["pernas","🔸","Pernas finas"],["altura","🔸","Altura"]]},
+ {id:"cortes", type:"single", t:"Você sabe que <em>cortes e modelagens</em> ficam bem em você?", s:"Sinceramente, a maioria não sabe.", o:[["sim","✅","Sim, já descobri"],["mais_menos","🔄","Mais ou menos, ainda testando"],["nao","🤔","Não muito, vou no feeling"]]},
+ {id:"cores", type:"colors", t:"Pra quais cores você <em>costuma ir</em>?", s:"Marque todas. A gente monta sua paleta de qualquer jeito."},
+ {id:"cores_conf", type:"single", t:()=>`Você se sente ${g("segura","seguro")} pra <em>escolher cores</em>?`, o:[["sim","🎨","Sim, conheço minhas cores"],["seguro","🛡️","Mais ou menos, vou no seguro"],["nao","🆘","Não, preciso de ajuda"]]},
+ {id:"medidas", type:"measures", t:"Sua altura e o seu tamanho", s:"Pra acertar proporção e só mostrar peças que te servem."},
+ {id:"preco", type:"multi", t:"Em que <em>faixa de preço</em> você costuma comprar?", s:"Marque todas. Sem julgamento, a gente trabalha com qualquer orçamento.", o:[["economico","💵","Econômica","lojas populares e promoções"],["moderado","💳","Moderada","lojas de shopping"],["alto","💎","Alta","marcas premium"],["luxo","👑","Luxo","grifes"]]},
+ {id:"gasto", type:"single", t:"Quanto você gasta <em>com roupa por mês</em>, em média?", s:"Assim a gente ajusta as sugestões ao seu ritmo.", o:[["100","🪙","Até R$100"],["300","💵","De R$100 a R$300"],["600","💳","De R$300 a R$600"],["mais","💎","Mais de R$600"]]},
+ {id:"frequencia", type:"single", t:"Com que frequência você <em>compra roupa</em>?", o:[["sempre","🛒","Estou sempre comprando"],["mes","🗓️","Algumas vezes por mês"],["ano","📆","Algumas vezes por ano"],["estacao","🍂","Quando muda a estação"],["precisa","🎯","Só quando preciso"]]},
+ {id:"marcas", type:"chips", t:"Quais <em>lojas e marcas</em> você mais gosta?", s:"Escolha quantas quiser, ou pule.", opt:true},
+ {id:"diario", type:"single", t:"Quer receber <em>uma sugestão de look</em> todo dia?", s:"Um look pronto de manhã. Manhãs simples.", o:[["sim","☀️","Quero sim!"],["nao","🙅","Agora não"]]},
+ {id:"horario", type:"single", skip:()=>A.diario!=="sim", t:"Que horas a gente te manda?", s:"Escolha um horário que encaixe na sua manhã.", o:[["6","🌅","6h"],["7","☕","7h"],["8","🚿","8h"],["vespera","🌙","Na noite anterior, 21h"]]},
+ {id:"persona_ia", type:"single", t:"Escolha a <em>personalidade</em> da sua stylist", s:"Dá pra mudar depois quando quiser.", o:[["calma","🧘","Tranquila","sugere sem pressão, no seu ritmo"],["sincera","🗣️","Sincerona","diz direto o que funciona e o que não"],["animadora","🎉","Animadora","comemora cada look que dá certo"],["fashion","📰","Fashionista","olhar de editora, sabe o que está em alta"]]},
+ {id:"animo", type:"single", t:"Como você está se sentindo com o seu <em>plano de estilo</em>?", o:[["muito","🤩",g("Super animada","Super animado")],["curioso","🧐",g("Curiosa","Curioso")],["nervoso","😬",g("Um pouco nervosa","Um pouco nervoso")],["nao_sei","🤷","Ainda não sei"]]},
+ {id:"load", type:"loading"},
+ {id:"persona", type:"persona"},
+ {id:"perfil", type:"profile"},
+ {id:"plano", type:"plan4"},
+ {id:"email", type:"email"},
+ {id:"oferta", type:"paywall"}
+];
+
+/* ===== Personas (calculadas das respostas) ===== */
+const PERS = {
+  social:["A Social Antenada","Looks que fazem sucesso no grupo dos amigos."],
+  original:["A Original","Um estilo que tem a sua voz."],
+  poderosa:["A Arrumada de Respeito","Intenção, elegância e zero esforço, todo dia."],
+  redescobre:["A Que Se Reencontra","Redescobrir a versão de você que merece ser vestida."],
+  confiante:["A Confiante Discreta","Bem com a sua roupa de novo, do seu jeito."],
+  atemporal:["A Editora Atemporal","Estilo clássico, pensado e refinado."],
+  street:["A Arquiteta do Estilo","Caimento certo, sem enrolação."],
+  moderna:["A Moderna Afiada","Atual, precisa e feita pra durar."]
+};
+function persona(){
+  const e = A.estilos||[], m = A.motivo, mu = A.mudar;
+  let k = "confiante";
+  if(mu==="mudanca") k="redescobre";
+  else if(e.includes("street")) k="street";
+  else if(e.includes("classico")||e.includes("minimal")) k = m==="trabalho"||m==="arrumado" ? "poderosa" : "atemporal";
+  else if(e.includes("moderno")) k="moderna";
+  else if(e.includes("colorido")||e.includes("ousado")) k = A.ocasiao&&(A.ocasiao.includes("noite")||A.ocasiao.includes("amigos")) ? "social" : "original";
+  else if(m==="trabalho"||m==="arrumado") k="poderosa";
+  const p = PERS[k].slice();
+  if(!F()){ p[0] = p[0].replace(/^A /,"O ").replace("Antenada","Antenado").replace("Arrumada","Arrumado").replace("Que Se Reencontra","Que Se Reencontra").replace("Confiante Discreta","Confiante Discreto").replace("Editora","Editor").replace("Arquiteta","Arquiteto").replace("Moderna Afiada","Moderno Afiado"); p[1]=p[1].replace("de você","de você"); }
+  return p;
+}
+function paleta(){
+  const c=A.cores||[]; const map={neutros:"Neutros sofisticados",terrosos:"Terrosos quentes",pasteis:"Pastéis suaves",joias:"Tons de joia",vibrantes:"Cores vibrantes",pb:"Preto e branco"};
+  return c.length? map[c[0]] : "A definir com suas fotos";
+}
+function corpoNome(){ const b=BODY().find(x=>x[0]===A.corpo); return b? b[1] : "A descobrir junto"; }
+
+/* ===== Listas auxiliares ===== */
+const BODY = ()=> F()? [["ampulheta","Ampulheta","ombro e quadril alinhados, cintura marcada"],["pera","Pera","quadril mais largo que os ombros"],["maca","Maçã","volume maior no meio"],["retangulo","Retângulo","proporções equilibradas"],["triangulo_inv","Triângulo invertido","ombros mais largos que o quadril"],["nao_sei","Não sei","a gente descobre junto"]]
+                      : [["retangulo","Retângulo","ombro, cintura e quadril parecidos"],["triangulo_inv","Triângulo invertido","ombros largos, cintura fina"],["triangulo","Triângulo","quadril mais largo que os ombros"],["oval","Oval","volume maior no meio"],["trapezio","Trapézio","ombros um pouco mais largos"],["nao_sei","Não sei","a gente descobre junto"]];
+const COLORS = [["neutros","Neutros",["#111","#fff","#D8CFC4","#8C8C8C"]],["terrosos","Terrosos",["#7A4B2A","#6B6B3A","#B5562E","#C9A27A"]],["pasteis","Pastéis",["#C9B6E4","#F4C6CF","#BFE3D0","#BFD8F0"]],["joias","Tons de joia",["#0F6B4F","#1F3C88","#7A1F3D","#5B2A86"]],["vibrantes","Vibrantes",["#D62828","#1D4ED8","#F77F00","#D946A8"]],["pb","Preto e branco",["#111","#fff","#111","#fff"]]];
+const BRANDS = ()=> F()? ["Renner","C&A","Riachuelo","Zara","Shein","Hering","Farm","Animale","Arezzo","Youcom","Marisa","Amaro","Schutz","Nike","Adidas"] : ["Renner","C&A","Riachuelo","Zara","Hering","Reserva","Aramis","Insider","Nike","Adidas","Osklen","Colcci","Shein","Lacoste","Tommy"];
+const SIZES = ()=> F()? ["PP","P","M","G","GG","XG","36","38","40","42","44","46","48+"] : ["P","M","G","GG","XG","38","40","42","44","46","48","50+"];
+
+/* ===== Motor ===== */
+let i = 0, hist = [];
+const app = document.getElementById("app"), bar = document.getElementById("bar"), back = document.getElementById("back");
+const TOT = S.filter(s=>!["hero","info","loading"].includes(s.type)).length;
+const val = v => typeof v==="function" ? v() : v;
+function ev(name, data){ try{ if(window.fbq) fbq('trackCustom', name, data||{}); }catch(e){} }
+function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("on"); setTimeout(()=>el.classList.remove("on"),2200); }
+function next(){ hist.push(i); do{ i++; } while(S[i] && S[i].skip && S[i].skip()); render(); window.scrollTo(0,0); }
+back.onclick = ()=>{ if(!hist.length) return; i = hist.pop(); render(); };
+function setBar(){ const done = S.slice(0,i).filter(s=>!["hero","info","loading"].includes(s.type)).length; bar.style.width = Math.min(100, Math.round(100*done/TOT))+"%"; }
+
+function cta(label, ok, fn, cls){ return `<div class="cta"><button class="btn ${cls||""}" id="go" ${ok?"":"disabled"}>${label}</button>${fn||""}</div>`; }
+function bindGo(fn){ const b=document.getElementById("go"); if(b) b.onclick=fn; }
+
+function render(){
+  const s = S[i]; setBar(); back.classList.toggle("on", hist.length>0 && !["loading","paywall"].includes(s.type));
+  ev("US_"+s.id);
+  const R = {hero, single, multi, info, birth, text, area, tiles, body, colors, measures, chips, loading, persona:personaScr, profile, plan4, email, paywall}[s.type==="multi"?"multi":s.type];
+  R(s);
+}
+function head(s){ return `<h1>${val(s.t)}</h1>${s.s?`<p class="sub">${val(s.s)}</p>`:""}`; }
+
+function hero(){
+  const h = HOOKS[A._hook] || HOOK_DEF;
+  app.innerHTML = `<div class="screen hero">
+    <div class="art"><div>👚</div><div>👖</div><div>👟</div><div>🧥</div><div>👗</div><div>👜</div></div>
+    <h1 style="text-align:center">${h[0]}</h1><p class="sub" style="text-align:center">${h[1]}</p>
+    <div class="badges"><span>Leva 2 minutos</span><span>Feito pra você</span><span>Com IA</span></div>
+    ${cta("Começar", true)}</div>`;
+  bindGo(()=>{ ev("US_inicio"); next(); });
+}
+function single(s){
+  const o = val(s.o);
+  app.innerHTML = `<div class="screen">${head(s)}<div class="opts">${o.map(x=>`<button class="opt ${A[s.id]===x[0]?"on":""}" data-v="${x[0]}"><span class="em">${x[1]}</span><span class="tx">${x[2]}${x[3]?`<small>${x[3]}</small>`:""}</span></button>`).join("")}</div></div>`;
+  app.querySelectorAll(".opt").forEach(b=> b.onclick = ()=>{ A[s.id]=b.dataset.v; save(); app.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b)); setTimeout(next, 220); });
+}
+function multi(s){
+  const o = val(s.o); A[s.id] = A[s.id]||[];
+  app.innerHTML = `<div class="screen">${head(s)}<div class="opts">${o.map(x=>`<button class="opt ${A[s.id].includes(x[0])?"on":""}" data-v="${x[0]}"><span class="em">${x[1]}</span><span class="tx">${x[2]}${x[3]?`<small>${x[3]}</small>`:""}</span><span class="ck"></span></button>`).join("")}</div>${cta("Continuar", s.opt||A[s.id].length)}</div>`;
+  app.querySelectorAll(".opt").forEach(b=> b.onclick=()=>{ const v=b.dataset.v, a=A[s.id]; const k=a.indexOf(v); k>=0?a.splice(k,1):a.push(v); save(); b.classList.toggle("on"); document.getElementById("go").disabled = !(s.opt||a.length); });
+  bindGo(next);
+}
+function info(s){ app.innerHTML = `<div class="screen"><div class="inter"><div class="big">${s.big}</div><h1>${val(s.t)}</h1><p class="sub">${val(s.s)}</p></div>${cta("Continuar", true)}</div>`; bindGo(next); }
+function birth(s){
+  const M=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"]; const y=new Date().getFullYear();
+  const yrs=[]; for(let k=y-14;k>=y-90;k--) yrs.push(k);
+  const b=A.nasc||{};
+  app.innerHTML = `<div class="screen">${head(s)}<div class="row"><select class="field" id="d"><option value="">Dia</option>${Array.from({length:31},(_,k)=>`<option ${b.d==k+1?"selected":""}>${k+1}</option>`).join("")}</select><select class="field" id="m"><option value="">Mês</option>${M.map((n,k)=>`<option value="${k+1}" ${b.m==k+1?"selected":""}>${n}</option>`).join("")}</select></div><div style="height:10px"></div><select class="field" id="y"><option value="">Ano</option>${yrs.map(n=>`<option ${b.y==n?"selected":""}>${n}</option>`).join("")}</select>${cta("Continuar", b.m&&b.y)}</div>`;
+  const chk=()=>{ A.nasc={d:$("d").value,m:$("m").value,y:$("y").value}; save(); $("go").disabled=!(A.nasc.m&&A.nasc.y); };
+  ["d","m","y"].forEach(k=>$(k).onchange=chk); bindGo(next);
+}
+const $ = id=>document.getElementById(id);
+function text(s){
+  app.innerHTML = `<div class="screen">${head(s)}<input class="field" id="f" placeholder="${s.ph}" value="${(A[s.key]||"").replace(/"/g,"&quot;")}" autocomplete="given-name" maxlength="40">${cta("Continuar", (A[s.key]||"").trim().length>1)}</div>`;
+  const f=$("f"); f.oninput=()=>{ A[s.key]=f.value; save(); $("go").disabled = f.value.trim().length<2; };
+  f.onkeydown=e=>{ if(e.key==="Enter" && !$("go").disabled) next(); }; bindGo(next);
+}
+function area(s){
+  app.innerHTML = `<div class="screen">${head(s)}<textarea class="field" id="f" placeholder="${s.ph}" maxlength="300">${A[s.key]||""}</textarea>${cta("Continuar", true, `<button class="link" id="sk">Pular</button>`)}</div>`;
+  $("f").oninput=()=>{ A[s.key]=$("f").value; save(); }; bindGo(next); $("sk").onclick=next;
+}
+function tiles(s){
+  const o=val(s.o); A[s.id]=A[s.id]||[];
+  app.innerHTML = `<div class="screen">${head(s)}<div class="grid">${o.map(x=>`<button class="tile ${A[s.id].includes(x[0])?"on":""}" data-v="${x[0]}"><span style="font-size:30px">${x[1]}</span>${x[2]}<small>${x[3]}</small></button>`).join("")}</div>${cta("Continuar", A[s.id].length)}</div>`;
+  app.querySelectorAll(".tile").forEach(b=> b.onclick=()=>{ const a=A[s.id], v=b.dataset.v, k=a.indexOf(v); if(k>=0) a.splice(k,1); else { if(a.length>=s.max){ toast("Escolha até "+s.max); return; } a.push(v); } save(); b.classList.toggle("on"); $("go").disabled=!a.length; });
+  bindGo(next);
+}
+function sil(k){
+  const W={ampulheta:[34,18,34],pera:[22,18,38],maca:[28,36,28],retangulo:[28,26,28],triangulo_inv:[38,22,24],triangulo:[22,22,34],oval:[28,36,28],trapezio:[36,26,28],nao_sei:[28,24,28]}[k]||[28,24,28];
+  const [sh,wa,hi]=W, c=50; return `<svg class="sil" viewBox="0 0 100 150"><circle cx="50" cy="16" r="11" fill="#E7DDD2"/><path d="M${c-sh} 40 Q${c} 34 ${c+sh} 40 L${c+wa} 80 L${c+hi} 112 L${c-hi} 112 L${c-wa} 80 Z" fill="${k==="nao_sei"?"#EFE8E0":"#E7DDD2"}" stroke="#C9BBAE" stroke-width="2"/><path d="M${c-hi+6} 112 L${c-8} 148 M${c+hi-6} 112 L${c+8} 148" stroke="#C9BBAE" stroke-width="6" stroke-linecap="round"/></svg>`;
+}
+function body(s){
+  const o=BODY();
+  app.innerHTML = `<div class="screen">${head(s)}<div class="grid">${o.map(x=>`<button class="tile ${A.corpo===x[0]?"on":""}" data-v="${x[0]}">${sil(x[0])}${x[1]}<small>${x[2]}</small></button>`).join("")}</div></div>`;
+  app.querySelectorAll(".tile").forEach(b=> b.onclick=()=>{ A.corpo=b.dataset.v; save(); app.querySelectorAll(".tile").forEach(x=>x.classList.toggle("on",x===b)); setTimeout(next,220); });
+}
+function colors(s){
+  A.cores=A.cores||[];
+  app.innerHTML = `<div class="screen">${head(s)}<div class="grid">${COLORS.map(x=>`<button class="tile ${A.cores.includes(x[0])?"on":""}" data-v="${x[0]}"><span class="sw">${x[2].map(c=>`<span style="background:${c}"></span>`).join("")}</span>${x[1]}</button>`).join("")}</div>${cta("Continuar", A.cores.length)}</div>`;
+  app.querySelectorAll(".tile").forEach(b=> b.onclick=()=>{ const a=A.cores, v=b.dataset.v, k=a.indexOf(v); k>=0?a.splice(k,1):a.push(v); save(); b.classList.toggle("on"); $("go").disabled=!a.length; });
+  bindGo(next);
+}
+function measures(s){
+  const sz=SIZES();
+  app.innerHTML = `<div class="screen">${head(s)}<label class="sub" style="margin:0 0 6px">Altura (cm)</label><input class="field" id="h" inputmode="numeric" placeholder="Ex.: 165" value="${A.altura||""}" maxlength="3"><p class="sub" style="margin:18px 0 8px">Tamanho que você mais usa</p><div class="chips">${sz.map(x=>`<button class="chip ${A.tam===x?"on":""}" data-v="${x}">${x}</button>`).join("")}</div>${cta("Continuar", A.tam)}</div>`;
+  $("h").oninput=()=>{ A.altura=$("h").value.replace(/\D/g,"").slice(0,3); $("h").value=A.altura; save(); };
+  app.querySelectorAll(".chip").forEach(b=> b.onclick=()=>{ A.tam=b.dataset.v; save(); app.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); $("go").disabled=false; });
+  bindGo(next);
+}
+function chips(s){
+  A.marcas=A.marcas||[];
+  app.innerHTML = `<div class="screen">${head(s)}<div class="chips">${BRANDS().map(x=>`<button class="chip ${A.marcas.includes(x)?"on":""}" data-v="${x}">${x}</button>`).join("")}</div><div style="height:12px"></div><input class="field" id="o" placeholder="Outra? Digite aqui" maxlength="40" value="${A.marca_outra||""}">${cta("Continuar", true, `<button class="link" id="sk">Pular</button>`)}</div>`;
+  app.querySelectorAll(".chip").forEach(b=> b.onclick=()=>{ const a=A.marcas, v=b.dataset.v, k=a.indexOf(v); k>=0?a.splice(k,1):a.push(v); save(); b.classList.toggle("on"); });
+  $("o").oninput=()=>{ A.marca_outra=$("o").value; save(); }; bindGo(next); $("sk").onclick=next;
+}
+function loading(){
+  const st=["Lendo suas respostas","Entendendo seu gosto","Montando seu mapa de guarda-roupa","Criando sua identidade de estilo"];
+  app.innerHTML = `<div class="screen load"><div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="66" stroke="#E9E3DB" stroke-width="10" fill="none"/><circle id="rg" cx="75" cy="75" r="66" stroke="#1C1A1F" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="415" stroke-dashoffset="415"/></svg><b id="pc">0%</b></div><h1 style="text-align:center;font-size:24px">Preparando seu perfil${nome()?", "+nome():""}</h1><div class="steps">${st.map((t,k)=>`<div id="st${k}"><i></i>${t}</div>`).join("")}</div></div>`;
+  let p=0; const tm=setInterval(()=>{ p+=2; $("pc").textContent=p+"%"; $("rg").style.strokeDashoffset=415-415*p/100; const k=Math.floor(p/25.1); for(let j=0;j<k&&j<4;j++){ const e=$("st"+j); if(e&&!e.classList.contains("done")){ e.classList.add("done"); e.querySelector("i").textContent="✓"; } } if(p>=100){ clearInterval(tm); setTimeout(next,450); } }, 70);
+}
+function personaScr(){
+  const p=persona(); A._persona=p[0]; save();
+  app.innerHTML = `<div class="screen"><p class="sub" style="margin-top:14px">Primeira leitura do seu estilo</p><div class="persona"><div class="k">Achamos que você é</div><h2>${p[0]}</h2><p>${p[1]}</p></div><p class="sub" style="margin-top:14px">Vamos confirmar e montar seu perfil completo.</p>${cta("Faz sentido, continuar", true, `<button class="link" id="nope">Não me vejo assim</button>`)}</div>`;
+  bindGo(next); $("nope").onclick=()=>{ toast("Tudo bem, sua stylist ajusta com as suas fotos."); setTimeout(next,900); };
+}
+function profile(){
+  const e=(A.estilos||[]).map(k=>({classico:"Clássico",minimal:"Minimalista",casual:"Casual",romantico:g("Romântico","Natural"),moderno:"Moderno",street:"Streetwear",colorido:"Colorido",ousado:"Ousado"}[k])).join(" + ")||"Em construção";
+  const foco={estiloso:"Mais estilo",arrumado:"Sempre arrumada",atraente:"Ser notada",pele:"Bem consigo",trabalho:"Imagem no trabalho"}[A.motivo]||"Seu estilo";
+  app.innerHTML = `<div class="screen"><h1>Seu perfil de estilo <em>está pronto</em></h1><p class="sub">Feito a partir de tudo que você contou.</p><div class="persona" style="padding:20px"><div class="k">${nome()||"Você"}</div><h2 style="font-size:26px">${A._persona||""}</h2></div><div class="kv"><div><small>Estilo</small><b>${e}</b></div><div><small>Corpo</small><b>${corpoNome()}</b></div><div><small>Paleta</small><b>${paleta()}</b></div><div><small>Foco</small><b>${F()?foco:foco.replace("arrumada","arrumado").replace("notada","notado")}</b></div></div>${cta("Ver meu plano", true)}</div>`;
+  bindGo(next);
+}
+function plan4(){
+  const W=[["Semana 1","Guarda-roupa digital: fotografe suas peças e veja tudo organizado."],["Semana 2","Primeiros looks com o que você já tem, pras ocasiões que você marcou."],["Semana 3","Sua paleta e os cortes que valorizam seu corpo, aplicados no dia a dia."],["Semana 4","Compras certeiras: só o que completa mais looks, no seu orçamento."]];
+  app.innerHTML = `<div class="screen"><h1>Seu plano de <em>4 semanas</em></h1><p class="sub">Passo a passo, montado pros seus objetivos e pro seu corpo.</p><div class="card weeks">${W.map(w=>`<div><em>${w[0]}</em><span>${w[1]}</span></div>`).join("")}</div>${cta("Criar minha conta", true)}</div>`;
+  bindGo(next);
+}
+function email(){
+  app.innerHTML = `<div class="screen"><h1>Salve seu <em>perfil de estilo</em></h1><p class="sub">Crie sua conta pra guardar o perfil e liberar sua stylist.</p><input class="field" id="em" type="email" inputmode="email" autocomplete="email" placeholder="seu@email.com" value="${A.email||""}"><p class="fine" style="text-align:left">Usamos seu e-mail só pra sua conta e seu plano. Nada de spam.</p>${cta("Continuar", /.+@.+\..+/.test(A.email||""))}</div>`;
+  $("em").oninput=()=>{ A.email=$("em").value.trim(); save(); $("go").disabled=!/.+@.+\..+/.test(A.email); };
+  bindGo(()=>{ ev("Lead"); try{ if(window.fbq) fbq('track','Lead'); }catch(e){} if(CFG.leadWebhook){ try{ navigator.sendBeacon(CFG.leadWebhook, new Blob([JSON.stringify({nome:A.nome,email:A.email,respostas:A})],{type:"text/plain"})); }catch(e){} } next(); });
+}
+function brl(v){ return "R$ "+v.toFixed(2).replace(".",","); }
+function paywall(){
+  let sel = A._plano || "mensal";
+  const rows = ()=> CFG.planos.map(p=>`<div class="plan ${sel===p.id?"on":""}" data-v="${p.id}">${p.tag?`<span class="tag">${p.tag}</span>`:""}<span class="rd"></span><span class="nm">${p.nome}${p.mes?`<small>${brl(p.mes)} por mês</small>`:""}</span><span class="pr">${brl(p.preco)}<small>por ${p.por}</small></span></div>`).join("");
+  app.innerHTML = `<div class="screen"><h1>${nome()?nome()+", sua":"Sua"} stylist <em>está pronta</em></h1><p class="sub">Escolha seu plano e comece hoje.</p>
+  <div class="card" style="margin-bottom:14px">${[["📸","Guarda-roupa digital","fotografe uma vez, ache tudo em segundos"],["✨","Looks com o que você tem","pras suas ocasiões, seu clima e seu estilo"],["🪞","Provador virtual","veja o look antes de vestir ou comprar"],["🧠","Stylist com IA 24h","pergunte qualquer coisa, na personalidade que você escolheu"]].map(f=>`<div class="feat"><span class="ic">${f[0]}</span><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join("")}</div>
+  <div class="plans" id="pl">${rows()}</div>
+  ${cta("Assinar agora", true, `<p class="fine">Cancele quando quiser. A assinatura renova automaticamente até você cancelar.</p>`, "acc")}
+  <div class="faq" style="margin-top:18px"><h1 style="font-size:22px">Perguntas frequentes</h1>
+   <details><summary>O que eu recebo na assinatura?</summary><p>Acesso a todas as funções: guarda-roupa digital, looks montados pela IA, provador virtual e conversa com a sua stylist.</p></details>
+   <details><summary>Posso cancelar quando quiser?</summary><p>Sim. Você cancela pela sua conta, sem burocracia, e não tem nova cobrança.</p></details>
+   <details><summary>Preciso baixar algum app?</summary><p>Não. Funciona direto no navegador do celular. É só salvar na tela inicial.</p></details>
+   <details><summary>E se eu tiver poucas roupas?</summary><p>Melhor ainda: a stylist mostra quantos looks dá pra montar com pouco e o que vale comprar pra render mais.</p></details>
+  </div></div>`;
+  const bind=()=> app.querySelectorAll(".plan").forEach(b=> b.onclick=()=>{ sel=b.dataset.v; A._plano=sel; save(); $("pl").innerHTML=rows(); bind(); });
+  bind();
+  ev("ViewContent");
+  bindGo(()=>{ ev("InitiateCheckout",{plano:sel}); try{ if(window.fbq) fbq('track','InitiateCheckout',{content_name:sel}); }catch(e){}
+    const url = CFG.checkout[sel]; if(!url){ toast("Checkout ainda não configurado."); return; }
+    const u = new URL(url); if(A.email) u.searchParams.set("email",A.email); ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(k=>{ if(A["_"+k]) u.searchParams.set(k,A["_"+k]); }); location.href=u.toString(); });
+}
+
+/* Pixel opcional */
+if(CFG.pixelId){ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init',CFG.pixelId); fbq('track','PageView'); }
+render();
+</script>
+</body>
+</html>
