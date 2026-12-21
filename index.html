@@ -56,7 +56,8 @@ textarea.field{min-height:110px;resize:none}
 .row{display:flex;gap:10px}.row>*{flex:1}
 select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(135deg,#888 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
 .hero{padding-top:2px}
-.hero h1{margin-top:8px}
+.hero h1{margin-top:6px}
+.kick{align-self:flex-start;display:inline-block;font:700 11.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--acc2);border-radius:999px;padding:5px 11px;margin-top:6px}
 .hero .sub{margin-bottom:12px}
 .demo{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:10px;margin:0 0 14px}
 .demo img{width:96px;height:108px;object-fit:cover;border-radius:14px;flex:none;background:#F1EAE1}
@@ -156,16 +157,17 @@ const CFG = {
 const HOOKS = {
   "guarda-roupa": ["Todo o seu guarda-roupa <em>na palma da mão</em>.","Fotografe suas roupas uma vez e encontre qualquer peça sem revirar o armário."],
   "nada-pra-vestir": ["Armário cheio e <em>nada pra vestir</em>?","Sua stylist com IA transforma o que você já tem em looks novos todo dia."],
-  "mesmos-looks": ["Cansada de usar <em>os mesmos 5 looks</em>?","A IA encontra jeitos novos de usar suas peças favoritas a semana inteira."],
+  "mesmos-looks": ["Sempre <em>os mesmos 5 looks</em>?","A IA encontra jeitos novos de usar suas peças favoritas a semana inteira."],
   "vestir-melhor": ["Vista-se melhor <em>com o que já tem</em>.","Descubra que cores, camadas e sapatos fecham o seu look."],
   "peca-nova": ["Comprou uma peça nova?","Escolha a peça e veja como combinar com o que já está no seu armário."],
-  "em-minutos": ["Pronta <em>em minutos</em>, não em meia hora.","Planeje os looks da semana e acorde sabendo o que vestir."],
+  "em-minutos": ["Look pronto <em>em minutos</em>, não em meia hora.","Planeje os looks da semana e acorde sabendo o que vestir."],
   "viagem": ["Leve menos. <em>Use mais.</em>","Monte a mala da viagem com poucas peças que combinam entre si."],
   "sem-comprar": ["Looks novos <em>sem comprar roupa nova</em>.","Antes de gastar, veja combinações que você nunca tentou."],
   "devolver": ["Fico ou devolvo?","Antes de tirar a etiqueta, veja como a peça combina com o que você tem."],
   "segunda-opiniao": ["Precisa de uma <em>segunda opinião</em>?","Veja por que um look funciona e troque só a peça que não convence."],
   "cores": ["Quais cores <em>combinam</em>?","Aprenda a combinar cores usando as roupas do seu próprio armário."],
   "esquecida": ["Lembra daquela peça <em>que você nunca usa</em>?","Escolha uma peça esquecida e a IA monta um look em volta dela."],
+  "modelagem": ["Não é o seu corpo. É <em>a modelagem</em>.","Veja os cortes que valorizam você e use melhor as roupas que já tem."],
   "so-me-diz": ["Só me diz <em>o que vestir</em>.","Sua stylist escolhe o look completo, do sapato ao acessório."]
 };
 const HOOK_DEF = ["Looks novos <em>com o que você já tem</em>.","Fotografe suas roupas e a IA monta o look do dia. Sem comprar nada."];
@@ -175,6 +177,7 @@ const qs = new URLSearchParams(location.search);
 let A = {}; try{ A = JSON.parse(localStorage.getItem("usai_a")||"{}"); }catch(e){}
 function save(){ try{ localStorage.setItem("usai_a", JSON.stringify(A)); }catch(e){} }
 A._hook = qs.get("hook") || A._hook || "";
+if(/^S06/i.test(qs.get("utm_content")||"")) A._hook = "modelagem";
 ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid"].forEach(k=>{ if(qs.get(k)) A["_"+k]=qs.get(k); });
 const F = ()=> A.genero!=="m";                // feminino?
 const g = (f,m)=> F()? f : m;                 // texto por gênero
@@ -276,11 +279,12 @@ function conta(){
 function hero(){
   const h = HOOKS[A._hook] || HOOK_DEF;
   app.innerHTML = `<div class="screen hero">
+    <span class="kick">Teste de estilo grátis</span>
     <h1>${h[0]}</h1><p class="sub">${h[1]}</p>
     <div class="demo"><img src="demo.jpg" alt="Look montado no app com camiseta branca, cardigã marinho, jeans e tênis branco" width="96" height="108"><div><span class="k">Look de hoje</span><b>Montado com as suas roupas</b><small>Você fotografa as peças, a IA combina.</small></div></div>
-    <p class="q">Pra começar: pra quem vamos montar os looks?</p>
+    <p class="q">Comece o teste: pra quem vamos montar os looks?</p>
     <div class="two"><button class="opt ${A.genero==="f"?"on":""}" data-v="f"><span class="em">👗</span><span class="tx">Moda feminina</span></button><button class="opt ${A.genero==="m"?"on":""}" data-v="m"><span class="em">👔</span><span class="tx">Moda masculina</span></button></div>
-    <div class="badges"><span>10 perguntas rápidas</span><span>Leva 1 minuto</span></div></div>`;
+    <div class="badges"><span>10 perguntas rápidas</span><span>1 minuto</span><span>Grátis</span></div></div>`;
   app.querySelectorAll(".opt").forEach(b=> b.onclick = ()=>{ A.genero=b.dataset.v; save(); app.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b)); ev("US_inicio"); setTimeout(next, 200); });
 }
 function single(s){
@@ -417,7 +421,7 @@ function paywall(){
   fb("ViewContent",{content_name:"oferta"});
   bindGo(()=>{ const p=CFG.planos.find(x=>x.id===sel); fb("InitiateCheckout",{content_name:sel,value:p?p.preco:0,currency:"BRL"});
     const url = CFG.checkout[sel]; if(!url){ toast("Checkout ainda não configurado."); return; }
-    const u = new URL(url); u.searchParams.set("paymentMethod","pix"); if(A.email) u.searchParams.set("email",A.email); ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(k=>{ if(A["_"+k]) u.searchParams.set(k,A["_"+k]); });
+    const u = new URL(url); u.searchParams.set("paymentMethod","pix"); if(A.email) u.searchParams.set("email",A.email); ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid"].forEach(k=>{ if(A["_"+k]) u.searchParams.set(k,A["_"+k]); });
     $("go").disabled=true; setTimeout(()=>{ location.href=u.toString(); }, 300); });
 }
 
