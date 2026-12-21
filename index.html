@@ -116,10 +116,10 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 /* ===== Config (trocar aqui) ===== */
 const CFG = {
   marca: "Usaí",
-  checkout: { mensal:"https://lastlink.com/p/C65E1CB68/checkout-payment/", anual:"https://lastlink.com/p/C65E1CB68/checkout-payment/" },   // Lastlink: produto "Usaí · Stylist com IA", oferta "Lookia Assinatura" (planos mensal e anual)
+  checkout: { mensal:"https://lastlink.com/p/C65E1CB68/checkout-payment/", vitalicio:"https://lastlink.com/p/CC39BC6E3/checkout-payment/" },   // Lastlink: produto "Usaí · Stylist com IA", ofertas "Usaí Mensal" e "Usaí Vitalício"
   planos: [
-    {id:"mensal",  nome:"Mensal",  preco:24.90, por:"mês"},
-    {id:"anual",   nome:"Anual",   preco:149.90, por:"ano", mes:12.49, tag:"MENOS DE R$13 POR MÊS"}
+    {id:"mensal",    nome:"Mensal",    preco:19.90, por:"mês", nota:"Cancele quando quiser. Renova todo mês até você cancelar."},
+    {id:"vitalicio", nome:"Vitalício", preco:97.00, sub:"pagamento único", det:"pague uma vez, use pra sempre", tag:"SEM MENSALIDADE", nota:"Pagamento único, sem mensalidade. Aceita Pix."}
   ],
   leadWebhook: "",          // opcional: URL que recebe {nome,email,respostas}
   pixelId: ""               // opcional: pixel do Meta
@@ -359,20 +359,22 @@ function email(){
 }
 function brl(v){ return "R$ "+v.toFixed(2).replace(".",","); }
 function paywall(){
-  let sel = A._plano || "mensal";
-  const rows = ()=> CFG.planos.map(p=>`<div class="plan ${sel===p.id?"on":""}" data-v="${p.id}">${p.tag?`<span class="tag">${p.tag}</span>`:""}<span class="rd"></span><span class="nm">${p.nome}${p.mes?`<small>${brl(p.mes)} por mês</small>`:""}</span><span class="pr">${brl(p.preco)}<small>por ${p.por}</small></span></div>`).join("");
+  let sel = (A._plano && CFG.checkout[A._plano]) ? A._plano : "mensal";
+  const rows = ()=> CFG.planos.map(p=>`<div class="plan ${sel===p.id?"on":""}" data-v="${p.id}">${p.tag?`<span class="tag">${p.tag}</span>`:""}<span class="rd"></span><span class="nm">${p.nome}${p.det?`<small>${p.det}</small>`:""}</span><span class="pr">${brl(p.preco)}<small>${p.sub||("por "+p.por)}</small></span></div>`).join("");
   app.innerHTML = `<div class="screen"><h1>${nome()?nome()+", sua":"Sua"} stylist <em>está pronta</em></h1><p class="sub">Escolha seu plano e comece hoje.</p>
   <div class="card" style="margin-bottom:14px">${[["📸","Guarda-roupa digital","fotografe uma vez, ache tudo em segundos"],["✨","Looks com o que você tem","pras suas ocasiões, seu clima e seu estilo"],["🪞","Provador virtual","veja o look antes de vestir ou comprar"],["🧠","Stylist com IA 24h","pergunte qualquer coisa, na personalidade que você escolheu"]].map(f=>`<div class="feat"><span class="ic">${f[0]}</span><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join("")}</div>
   <div class="plans" id="pl">${rows()}</div>
-  ${cta("Assinar agora", true, `<p class="fine">Cancele quando quiser. A assinatura renova automaticamente até você cancelar.</p>`, "acc")}
+  ${cta("Quero começar agora", true, `<p class="fine" id="nt"></p>`, "acc")}
   <div class="faq" style="margin-top:18px"><h1 style="font-size:22px">Perguntas frequentes</h1>
-   <details><summary>O que eu recebo na assinatura?</summary><p>Acesso a todas as funções: guarda-roupa digital, looks montados pela IA, provador virtual e conversa com a sua stylist.</p></details>
-   <details><summary>Posso cancelar quando quiser?</summary><p>Sim. Você cancela pela sua conta, sem burocracia, e não tem nova cobrança.</p></details>
+   <details><summary>Qual a diferença entre mensal e vitalício?</summary><p>No mensal você paga R$ 19,90 por mês e cancela quando quiser. No vitalício você paga R$ 97 uma vez só e não tem mensalidade.</p></details>
+   <details><summary>O que eu recebo?</summary><p>Acesso a todas as funções: guarda-roupa digital, looks montados pela IA, provador virtual e conversa com a sua stylist.</p></details>
+   <details><summary>Posso cancelar o mensal quando quiser?</summary><p>Sim. Você cancela pela sua conta, sem burocracia, e não tem nova cobrança.</p></details>
    <details><summary>Preciso baixar algum app?</summary><p>Não. Funciona direto no navegador do celular. É só salvar na tela inicial.</p></details>
    <details><summary>E se eu tiver poucas roupas?</summary><p>Melhor ainda: a stylist mostra quantos looks dá pra montar com pouco e o que vale comprar pra render mais.</p></details>
   </div></div>`;
-  const bind=()=> app.querySelectorAll(".plan").forEach(b=> b.onclick=()=>{ sel=b.dataset.v; A._plano=sel; save(); $("pl").innerHTML=rows(); bind(); });
-  bind();
+  const nota=()=>{ const p=CFG.planos.find(x=>x.id===sel); $("nt").textContent=p?p.nota:""; };
+  const bind=()=> app.querySelectorAll(".plan").forEach(b=> b.onclick=()=>{ sel=b.dataset.v; A._plano=sel; save(); $("pl").innerHTML=rows(); bind(); nota(); });
+  bind(); nota();
   ev("ViewContent");
   bindGo(()=>{ ev("InitiateCheckout",{plano:sel}); try{ if(window.fbq) fbq('track','InitiateCheckout',{content_name:sel}); }catch(e){}
     const url = CFG.checkout[sel]; if(!url){ toast("Checkout ainda não configurado."); return; }
